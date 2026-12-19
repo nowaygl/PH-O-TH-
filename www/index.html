@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phần mềm Chuyên ngành Pháo Thủ — TC 2022</title>
+<style>
+  :root {
+    --bg-canvas: #141c12;
+    --bg-grid: rgba(163, 184, 140, 0.055);
+    --panel: #1d281a;
+    --panel-elev: #253321;
+    --panel-inset: #11180f;
+    --border: #3a4c34;
+    --border-strong: #536b4a;
+    --text-main: #f2f4ec;
+    --text-soft: #c5cfb9;
+    --text-muted: #8f9e83;
+    --olive-accent: #6b8e4e;
+    --brass: #d9b44a;
+    --brass-bright: #f2cf66;
+    --brass-dim: rgba(217, 180, 74, 0.16);
+    --crimson: #c81e1e;
+    --crimson-soft: rgba(200, 30, 30, 0.18);
+    --ok: #5cb85c;
+    --ok-dim: rgba(92, 184, 92, 0.16);
+    --info: #78b7d0;
+    --info-dim: rgba(120, 183, 208, 0.15);
+    --danger: #e06666;
+    --danger-dim: rgba(224, 102, 102, 0.16);
+    --radius: 8px;
+  }
+
+  /* Tactical Night-Vision Red/Dark Mode */
+  body.night-mode {
+    --bg-canvas: #0b0707;
+    --bg-grid: rgba(220, 60, 60, 0.05);
+    --panel: #150d0d;
+    --panel-elev: #1e1212;
+    --panel-inset: #0d0808;
+    --border: #4a2323;
+    --border-strong: #6e3232;
+    --text-main: #f5d8d8;
+    --text-soft: #d4a6a6;
+    --text-muted: #9e6d6d;
+    --brass: #e07a5f;
+    --brass-bright: #f29b82;
+    --brass-dim: rgba(224, 122, 95, 0.18);
+    --ok: #d9826c;
+    --ok-dim: rgba(217, 130, 108, 0.16);
+    --info: #e09f7d;
+    --info-dim: rgba(224, 159, 125, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text-main);
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Military Command Header */
+  .cmd-header {
+    background: linear-gradient(180deg, #22301d 0%, #172114 100%);
+    border-bottom: 3px solid var(--brass);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    position: sticky; top: 0; z-index: 50;
+  }
+  body.night-mode .cmd-header {
+    background: linear-gradient(180deg, #211010 0%, #140909 100%);
+  }
+  .cmd-header-inner {
+    max-width: 1320px; margin: 0 auto;
+    padding: 11px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .cmd-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .mil-emblem {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e12d2d, #991313);
+    border: 2px solid var(--brass);
+    box-shadow: 0 0 0 2px rgba(217, 180, 74, 0.25), 0 3px 10px rgba(0, 0, 0, 0.4);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cmd-title-box { min-width: 0; }
+  .cmd-kicker {
+    font-size: 10px; font-weight: 800; letter-spacing: 1.1px;
+    text-transform: uppercase; color: var(--brass);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cmd-title-box h1 {
+    font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
+    color: var(--text-main); text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cmd-author {
+    font-size: 11.5px; color: var(--text-soft); font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hdr-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .tac-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px; border-radius: 6px;
+    background: var(--panel-inset); color: var(--brass-bright);
+    border: 1px solid var(--border-strong);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.16s;
+  }
+  .tac-toggle:hover { border-color: var(--brass); background: var(--brass-dim); }
+
+  /* Horizontal Tactical Command Nav Bar */
+  .cmd-nav-wrap {
+    background: var(--panel-inset);
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-nav {
+    max-width: 1320px; margin: 0 auto;
+    padding: 8px 16px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .cmd-tab {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.2px;
+    cursor: pointer; transition: all 0.16s;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    text-transform: uppercase;
+  }
+  .cmd-tab:hover { border-color: var(--brass); color: var(--text-main); }
+  .cmd-tab.active {
+    background: linear-gradient(180deg, #354a2d 0%, #263620 100%);
+    color: var(--brass-bright);
+    border-color: var(--brass);
+    box-shadow: inset 0 -3px 0 var(--brass);
+  }
+  body.night-mode .cmd-tab.active {
+    background: linear-gradient(180deg, #3b1919 0%, #261010 100%);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1320px; margin: 0 auto;
+    padding: 16px 16px 28px;
+  }
+
+  /* Sub-selector Bar for TC 14 / 15 / 16 */
+  .calc-selector-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 14px;
+  }
+  .calc-pill {
+    text-align: left; cursor: pointer;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    color: var(--text-main); transition: all 0.16s;
+  }
+  .calc-pill:hover { border-color: var(--brass); border-left-color: var(--brass); background: var(--panel-elev); }
+  .calc-pill.active {
+    background: var(--panel-elev);
+    border-color: var(--brass);
+    border-left: 4px solid var(--crimson);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  }
+  .calc-pill-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+  .calc-code {
+    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 4px;
+    background: var(--brass-dim); color: var(--brass-bright);
+    border: 1px solid rgba(217, 180, 74, 0.4);
+    text-transform: uppercase;
+  }
+  .calc-pill.active .calc-code { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+  .calc-time-tag { font-size: 11px; color: var(--text-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .calc-pill-name { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+
+  /* 2-Column Tactical Fire-Control Grid */
+  .tac-split {
+    display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+  }
+  .panel-header {
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    justify-content: space-between; gap: 10px;
+    padding-bottom: 11px; margin-bottom: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-header h2 {
+    font-size: 16.5px; font-weight: 900; color: var(--brass-bright);
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .panel-desc { font-size: 12.5px; color: var(--text-soft); margin-top: 4px; }
+
+  /* Form Groups */
+  .field-group {
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 11px;
+  }
+  .field-group-title {
+    font-size: 12px; font-weight: 800; color: var(--brass);
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 9px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .inp-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 9px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11.5px; font-weight: 700; color: var(--text-soft);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .opt-tag { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+  .field input, .field select {
+    width: 100%; padding: 9px 10px; border-radius: 5px;
+    background: #0d130b;
+    border: 1px solid var(--border-strong);
+    color: var(--text-main); font-size: 14px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  body.night-mode .field input, body.night-mode .field select { background: #0a0505; }
+  .field input:focus, .field select:focus {
+    border-color: var(--brass-bright);
+    box-shadow: 0 0 0 2px rgba(217, 180, 74, 0.22);
+  }
+  .field input::placeholder { color: #5b6952; font-weight: 400; }
+
+  /* Buttons */
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.3px;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+  }
+  .btn-cmd {
+    background: linear-gradient(180deg, #d9b44a 0%, #b5902c 100%);
+    color: #141a10; border-color: #f2cf66;
+  }
+  .btn-cmd:hover { filter: brightness(1.08); }
+  .btn-olive {
+    background: #2f4327; color: var(--text-main); border-color: var(--border-strong);
+  }
+  .btn-olive:hover { border-color: var(--brass); color: var(--brass-bright); }
+  .btn-crimson {
+    background: var(--crimson-soft); color: #f8a5a5; border-color: rgba(200, 30, 30, 0.5);
+  }
+  .btn-crimson:hover { background: rgba(200, 30, 30, 0.30); }
+  .btn-sm { padding: 6px 10px; font-size: 11.5px; }
+
+  /* Tactical Output Console */
+  .readout-panel {
+    background: var(--panel-inset);
+    border: 2px solid var(--border-strong);
+    border-top: 4px solid var(--brass);
+    border-radius: var(--radius);
+    padding: 15px;
+  }
+  .readout-panel.is-error { border-top-color: var(--crimson); }
+  .readout-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    padding-bottom: 9px; margin-bottom: 11px;
+    border-bottom: 1px dashed var(--border-strong);
+    font-size: 12px; font-weight: 900; color: var(--brass-bright);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .status-badge {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 4px;
+    background: var(--ok-dim); color: #90ee90; border: 1px solid rgba(92, 184, 92, 0.45);
+  }
+  .readout-panel.is-error .readout-head { color: #f8a5a5; }
+  .readout-body { font-size: 14.5px; line-height: 1.75; font-variant-numeric: tabular-nums; }
+  .val { color: var(--brass-bright); font-weight: 900; font-size: 16px; }
+  .subval { color: var(--info); font-weight: 700; font-size: 13px; }
+
+  /* Norm Strip inside Right Column */
+  .norm-box {
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .norm-box-title {
+    font-size: 11.5px; font-weight: 800; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .norm-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+  .pill { padding: 3px 8px; border-radius: 4px; font-weight: 800; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .pill-gioi { background: var(--ok-dim); color: #9be89b; border: 1px solid rgba(92, 184, 92, 0.42); }
+  .pill-kha { background: var(--info-dim); color: #a8d8eb; border: 1px solid rgba(120, 183, 208, 0.42); }
+  .pill-dat { background: var(--brass-dim); color: var(--brass-bright); border: 1px solid rgba(217, 180, 74, 0.45); }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; border-radius: 6px; }
+  .tac-table {
+    width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tac-table th, .tac-table td {
+    padding: 8px 9px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .tac-table th {
+    background: #283823; color: var(--brass-bright); font-weight: 800;
+    text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.3px;
+  }
+  body.night-mode .tac-table th { background: #291212; }
+  .tac-table td.left { text-align: left; }
+  .tac-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+  .t-day { color: var(--brass-bright); font-weight: 800; }
+  .t-night { color: var(--info); font-weight: 700; font-size: 12px; display: block; margin-top: 2px; }
+
+  /* Lookup Filters & Standard Cards */
+  .filter-panel {
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-input {
+    flex: 1; min-width: 210px; padding: 9px 12px; border-radius: 5px;
+    background: #0d130b; border: 1px solid var(--border-strong);
+    color: var(--text-main); font-size: 13.5px; outline: none;
+  }
+  .search-input:focus { border-color: var(--brass); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip-lbl { font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-right: 4px; }
+  .chip {
+    padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 700;
+    background: var(--panel); color: var(--text-soft);
+    border: 1px solid var(--border); cursor: pointer; transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--brass); color: var(--text-main); }
+  .chip.active {
+    background: var(--brass-dim); color: var(--brass-bright);
+    border-color: var(--brass);
+  }
+
+  .std-list { display: flex; flex-direction: column; gap: 10px; }
+  .std-card {
+    background: var(--panel-elev);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--olive-accent);
+    border-radius: 6px; overflow: hidden;
+  }
+  .std-card.is-tapthe { border-left-color: var(--brass); }
+  .std-card-head {
+    padding: 12px 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .std-head-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .std-badge {
+    flex-shrink: 0; font-size: 11.5px; font-weight: 900;
+    padding: 4px 8px; border-radius: 4px;
+    background: var(--crimson); color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .std-title { font-size: 14px; font-weight: 800; color: var(--text-main); }
+  .std-meta-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .mtag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+    background: var(--panel-inset); color: var(--text-soft); border: 1px solid var(--border);
+  }
+  .mtag.calc { background: var(--ok-dim); color: #9be89b; border-color: rgba(92, 184, 92, 0.4); }
+  .std-chev { font-size: 13px; color: var(--brass); transition: transform 0.2s; flex-shrink: 0; }
+  .std-card.open .std-chev { transform: rotate(180deg); }
+
+  .std-body { display: none; padding: 13px 14px; border-top: 1px solid var(--border); }
+  .std-card.open .std-body { display: block; }
+  .cond-panel {
+    background: var(--panel-inset); border: 1px solid var(--border);
+    border-radius: 5px; padding: 10px 12px; margin-bottom: 11px;
+  }
+  .cond-panel h4 {
+    font-size: 11.5px; font-weight: 800; color: var(--brass);
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .cond-panel ul { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-soft); }
+
+  /* Grader & Rules */
+  .mod-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 9px; margin-top: 9px;
+  }
+  .mod-check {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 11px; border-radius: 5px;
+    background: var(--panel); border: 1px solid var(--border);
+    font-size: 12.5px; cursor: pointer;
+  }
+  .mod-check input { width: 16px; height: 16px; accent-color: var(--brass); }
+  .grade-banner {
+    margin-top: 12px; padding: 13px 15px; border-radius: 6px;
+    text-align: center; border: 1px solid var(--border-strong);
+  }
+  .grade-rank { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
+  .grade-sub { font-size: 13px; margin-top: 4px; color: var(--text-soft); }
+
+  .rule-section {
+    background: var(--panel-inset); border: 1px solid var(--border);
+    border-left: 4px solid var(--brass);
+    border-radius: 6px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .rule-section h3 {
+    font-size: 14.5px; font-weight: 900; color: var(--brass-bright);
+    text-transform: uppercase; margin-bottom: 9px;
+  }
+  .rule-lines { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--text-soft); }
+  .rule-lines p.sub { padding-left: 16px; color: var(--text-main); }
+  .scale-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 11px;
+  }
+  .scale-box {
+    background: var(--panel); border: 1px solid var(--border-strong);
+    border-radius: 5px; padding: 10px; text-align: center;
+  }
+  .scale-box .sl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; }
+  .scale-box .sv { font-size: 15.5px; font-weight: 900; margin-top: 3px; color: var(--text-main); }
+
+  /* Footer */
+  .cmd-footer {
+    max-width: 1320px; margin: 18px auto 0;
+    padding: 13px 16px 20px;
+    border-top: 1px solid var(--border);
+    text-align: center; font-size: 12px; color: var(--text-muted);
+  }
+  .cmd-footer b { color: var(--brass); }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 100;
+    padding: 10px 15px; border-radius: 6px;
+    background: #1a2417; color: var(--brass-bright);
+    border: 1px solid var(--brass);
+    font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 920px) {
+    .cmd-nav { grid-template-columns: repeat(2, 1fr); }
+    .calc-selector-bar { grid-template-columns: 1fr; }
+    .tac-split { grid-template-columns: 1fr; }
+    .cmd-title-box h1 { font-size: 14px; }
+    .cmd-author { font-size: 10.5px; }
+  }
+</style>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+</head>
+<body>
+
+<header class="cmd-header">
+  <div class="cmd-header-inner">
+    <div class="cmd-brand">
+      <div class="mil-emblem" style="padding:0;overflow:hidden;"><img src="data:image/png;base64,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" alt="Logo Pháo Thủ" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="cmd-title-box">
+        <div class="cmd-kicker">★ HỆ THỐNG TÍNH TOÁN &amp; TRA CỨU PHÁO BINH • OFFLINE ★</div>
+        <h1>PHẦN MỀM CHUYÊN NGÀNH PHÁO THỦ — TC 2022</h1>
+        <div class="cmd-author">Tác giả: Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12</div>
+      </div>
+    </div>
+    <div class="hdr-controls">
+      <button type="button" class="tac-toggle" id="btnNightMode" title="Chuyển chế độ huấn luyện đêm">🌙 Chế độ đêm</button>
+    </div>
+  </div>
+  <nav class="cmd-nav-wrap" aria-label="Điều hướng chức năng">
+    <div class="cmd-nav">
+      <button type="button" class="cmd-tab active" data-main-tab="calc">🧮 Tính toán PT</button>
+      <button type="button" class="cmd-tab" data-main-tab="standards">📘 31 Tiêu chuẩn</button>
+      <button type="button" class="cmd-tab" data-main-tab="grader">⏱️ Quy đổi &amp; Bình điểm</button>
+      <button type="button" class="cmd-tab" data-main-tab="rules">📖 Quy định chung</button>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- TAB 1: TÍNH TOÁN PHÁO THỦ -->
+  <section id="tabCalc">
+    <div class="calc-selector-bar" id="calcSelectorBar"></div>
+
+    <div class="tac-split">
+      <!-- Left: Inputs -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="calcTitle">TC 14 — Tính lượng sửa gió mặt đất</h2>
+            <p class="panel-desc" id="calcNote"></p>
+          </div>
+          <button type="button" class="btn btn-olive btn-sm" id="btnViewCurrentStd">📘 Xem TC gốc</button>
+        </div>
+
+        <div class="field-group hidden" id="tc15ConfigBox">
+          <div class="field-group-title">
+            <span>⚙️ Biên chế Đại đội Pháo binh (Điều kiện TC 15)</span>
+          </div>
+          <div class="chip-row" id="tc15GunSelector">
+            <button type="button" class="chip" data-guns="2">2 khẩu (TG giảm 1/2)</button>
+            <button type="button" class="chip active" data-guns="4">4 khẩu (Chuẩn)</button>
+            <button type="button" class="chip" data-guns="6">6 khẩu (TG tăng 1/2)</button>
+          </div>
+        </div>
+
+        <div id="calcFormContainer"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-cmd" id="btnRunCalc">⚡ Tính toán (Enter)</button>
+          <button type="button" class="btn btn-olive" id="btnLoadExample">📋 Ví dụ mẫu</button>
+          <button type="button" class="btn btn-olive" id="btnCopyResult">📄 Sao chép</button>
+          <button type="button" class="btn btn-crimson" id="btnClearForm">✕ Xóa trắng</button>
+        </div>
+      </div>
+
+      <!-- Right: Tactical Readout & Standard Norm -->
+      <div>
+        <div class="readout-panel" id="ketqua">
+          <div class="readout-head">
+            <span>📌 BẢNG KẾT QUẢ TÍNH TOÁN</span>
+            <span class="status-badge">SẴN SÀNG</span>
+          </div>
+          <div class="readout-body" style="color: var(--text-muted);">
+            Nhập số liệu bên trái hoặc bấm <b>Ví dụ mẫu</b> rồi nhấn <b>Tính toán</b> để nhận kết quả chuẩn xác.
+          </div>
+        </div>
+
+        <div class="norm-box">
+          <div class="norm-box-title">
+            <span>⏱️ Định mức thời gian &amp; chính xác TC 2022</span>
+          </div>
+          <div class="norm-pills" id="calcNormStrip"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TRA CỨU 31 TIÊU CHUẨN PHÁO THỦ -->
+  <section id="tabStandards" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>📘 Danh mục 31 Tiêu chuẩn Chuyên ngành Pháo Thủ</h2>
+          <p class="panel-desc">Đầy đủ 18 tiêu chuẩn cá nhân (TC 1–18) và 13 tiêu chuẩn tập thể (TC 19–31) theo tài liệu TC 2022.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-olive btn-sm" id="btnExpandAll">Mở tất cả</button>
+          <button type="button" class="btn btn-olive btn-sm" id="btnCollapseAll">Thu gọn</button>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="search-row">
+          <input type="text" class="search-input" id="stdSearchInput" placeholder="🔍 Nhập số TC (vd: 14, 27) hoặc từ khóa (hướng chuẩn, nạp đạn, chiếm lĩnh)...">
+          <button type="button" class="btn btn-olive btn-sm" id="btnClearSearch">✕ Xóa lọc</button>
+        </div>
+        <div class="chip-row" id="groupFilterBar">
+          <span class="chip-lbl">Nhóm:</span>
+          <button type="button" class="chip active" data-grp="all">Tất cả (31)</button>
+          <button type="button" class="chip" data-grp="canhan">Cá nhân (TC 1–18)</button>
+          <button type="button" class="chip" data-grp="tapthe">Tập thể (TC 19–31)</button>
+        </div>
+        <div class="chip-row" id="equipFilterBar">
+          <span class="chip-lbl">Phân loại:</span>
+          <button type="button" class="chip active" data-eq="all">Tất cả</button>
+          <button type="button" class="chip" data-eq="Pháo xe kéo">Pháo xe kéo</button>
+          <button type="button" class="chip" data-eq="Pháo phản lực">Pháo phản lực</button>
+          <button type="button" class="chip" data-eq="Các loại pháo">Các loại pháo</button>
+          <button type="button" class="chip" data-eq="Khẩu đội pháo">Khẩu đội pháo</button>
+        </div>
+      </div>
+
+      <div id="stdCountInfo" style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;"></div>
+      <div class="std-list" id="stdListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BỘ TÍNH THỜI GIAN QUY ĐỔI & BÌNH ĐIỂM -->
+  <section id="tabGrader" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>⏱️ Quy đổi thời gian &amp; Bình điểm Tiêu chuẩn</h2>
+          <p class="panel-desc">Áp dụng nguyên tắc Mục B (tổng thời gian cộng thêm không quá 50%) và cách bình điểm Mục C.</p>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">1. Chọn tiêu chuẩn, loại hình &amp; thời điểm</div>
+        <div class="inp-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label for="gr_tc">Tiêu chuẩn Pháo Thủ (TC 1 – TC 31)</label>
+            <select id="gr_tc"></select>
+          </div>
+          <div class="field">
+            <label for="gr_row">Phân loại / Cấp</label>
+            <select id="gr_row"></select>
+          </div>
+          <div class="field">
+            <label for="gr_timeofday">Thời điểm thực hành</label>
+            <select id="gr_timeofday">
+              <option value="day">Ban ngày</option>
+              <option value="night">Ban đêm</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">2. Hệ số cộng thời gian theo Mục B (Khống chế tối đa +50%)</div>
+        <div class="inp-grid">
+          <div class="field">
+            <label for="gr_missing">Thiếu quân số biên chế (%)</label>
+            <input type="number" id="gr_missing" min="0" max="50" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="gr_fog">Sương mù ảnh hưởng tầm nhìn (0–10%)</label>
+            <input type="number" id="gr_fog" min="0" max="10" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="gr_weather">Nhiệt độ &lt;10°C / mưa to / cao ≥1500m (0–20%)</label>
+            <input type="number" id="gr_weather" min="0" max="20" step="1" value="0">
+          </div>
+        </div>
+        <div class="mod-grid">
+          <label class="mod-check">
+            <input type="checkbox" id="gr_chem">
+            <span>Sử dụng bộ đồ hóa học (<b>+25%</b>)</span>
+          </label>
+          <label class="mod-check">
+            <input type="checkbox" id="gr_mask">
+            <span>Sử dụng mặt nạ phòng độc (<b>+10%</b>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">3. Nhập kết quả thực hành để bình điểm</div>
+        <div class="inp-grid">
+          <div class="field">
+            <label for="gr_actual">Thời gian thực tế (phút.giây, vd: 4.25)</label>
+            <input type="text" id="gr_actual" placeholder="vd: 4.25 hoặc 4:25">
+          </div>
+          <div class="field">
+            <label for="gr_accuracy">Mức độ chính xác &amp; An toàn</label>
+            <select id="gr_accuracy">
+              <option value="ok">Đạt mức chính xác quy định</option>
+              <option value="down1">Vi phạm quy tắc / thiếu ý thức địch tình (Hạ 1 cấp)</option>
+              <option value="fail">Không đạt chính xác / Mất an toàn (Không đạt)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="graderOutput"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUY ĐỊNH CHUNG A–C -->
+  <section id="tabRules" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>📖 Quy định chung &amp; Cách bình thành tích (TC 2022)</h2>
+          <p class="panel-desc">Trích nguyên văn Phần I — Kỹ thuật chuyên ngành (Mục A, B, C &amp; Thang điểm 10).</p>
+        </div>
+      </div>
+      <div id="rulesContainer"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="cmd-footer">
+  <b>PHẦN MỀM CHUYÊN NGÀNH PHÁO THỦ — TC 2022</b> • Tác giả: <b>Trịnh Duy Thịnh</b> - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GENERAL_RULES = {"A": ["1. Tiêu chuẩn huấn luyện KTCN gồm tiêu chuẩn kỹ thuật riêng lẻ và tổng hợp của cá nhân và phân đội.", "2. Tiêu chuẩn huấn luyện KTCN được sử dụng trong huấn luyện, kiểm tra, hội thi, hội thao … ở các cấp.", "3. Quá trình kiểm tra mỗi cá nhân, phân đội phải nắm chắc nội dung, điều kiện thực hiện của từng tiêu chuẩn để không sai phạm các yêu cầu và quy tắc. Người kiểm tra có trách nhiệm trả lời và giải thích rõ các nội dung tiêu chuẩn cho người được kiểm tra.", "4. Cá nhân hay phân đội trong khi đang thực hiện nhiệm tiêu chuẩn nếu phạm sai sót có thể dẫn đến mất an toàn cho người hoặc vũ khí, khí tài, trang bị thì phải dừng lại, không được tiếp tục thực hiện mà bình ngay là không đạt. Các trường hợp khác dù chỉ làm hư hỏng nhẹ hoặc chưa hư hỏng vũ khí, khí tài, trang bị nhưng vi phạm quy tắc sử dụng đều hạ một cấp vào điểm cuối cùng.", "5. Khi thực hiện tiêu chuẩn kỹ thuật tổng của cá nhân và phân đội, đều nằm trong tình huống chiến thuật, mỗi động tác thiếu ý thức địch tình của cá nhân hay phân đội đều phải hạ một cấp vào điểm cuối cùng. Vi phạm nghiêm trọng có thể bình ngay là không đạt.", "6. Khi kiểm tra phải tiến hành trên địa hình mới lạ và trong công sự ứng dụng, khi đã kiểm tra xong không kiểm tra lại để thay đổi điểm.", "7. Khi các đơn vị có các loại vũ khí trang bị mới mà chưa có tiêu chuẩn trong tài liệu thì cần nghiên cứu xác định tiêu chuẩn cho phù hợp, đề đạt Thủ trưởng BTLPB thông qua, phê chuẩn ban hành."], "B": ["- Khi phân đội thao tác mà thiếu quân số so với biên chế thì thời gian được tăng theo số phần trăm quân số thiếu", "- Khi sử dụng bộ đồ hóa học tăng 25%; sử dụng mặt nạ phòng độc tăng 10%; Khi tầm nhìn ảnh hưởng vì sương mù được tăng không quá 10%; Khi nhiệt độ thời tiết nhỏ hơn 10°C, mưa to, ở độ cao từ 1.500 m so với mặt nước biển, được tăng không quá 20%;", "- Tổng thời gian được tăng trong các điều kiện trên không vượt quá 50% thời gian đã được quy định của 1 tiêu chuẩn phải thực hiện.", "- Thời gian được tính từ khi có khẩu lệnh “bắt đầu” hoặc khi có tín hiệu quy định của người kiểm tra đến khi người được kiểm tra báo cáo “xong”.", "- Trong quá trình thực hiện tiêu chuẩn, người kiểm tra ra lệnh bổ sung tình huống mà người được kiểm tra phải ngừng hoạt động thì thời gian này không tính vào thời gian thực hiện tiêu chuẩn.", "- Khi đã đạt được mức chính xác theo quy định thì mới tính điểm về thời gian thực hiện tiêu chuẩn"], "C": ["- Mức chính xác của một tiêu chuẩn nếu có hai hoặc nhiều nội dung (thành phần) không độc lập (như tầm, hướng) thì điểm mức chính xác tính theo nội dung có mức chính xác thấp hơn.", "- Trong một tiêu chuẩn kỹ thuật riêng lẻ hoặc trong một nội dung tiêu chuẩn kỹ thuật tổng hợp có nhiều yếu tố độc lập thì không quá 1/3 số yếu tố sai quá quy định mới được tính điểm theo thời gian thực hành tiêu chuẩn.", "- Điểm thực hành tiêu chuẩn cá nhân, phân đội xác định như sau:", "+ Giỏi: Làm đầy đủ nội dung, đúng điều kiện, đúng thứ tự động tác, sử dụng đúng dụng cụ và các chi tiết theo chức năng, thời gian thực hành giỏi.", "+ Khá: Thực hành tiêu chuẩn như đối với giỏi nhưng còn có sai sót về sử dụng dụng cụ hoặc chưa đúng thứ tự động tác. Thời gian thực hành khá trở lên.", "+ Đạt: Thực hành như tiêu chuẩn đối với khá. Thời gian thực hành đạt trở lên.", "+ Yếu:", "- Cho điểm thực hành nhiều tiêu chuẩn trong một chuyên ngành của cá nhân hoặc phân đội: 100% số tiêu chuẩn đạt yêu cầu, trong đó:", "+ Giỏi: 50% số tiêu chuẩn đạt điểm giỏi, còn lại không thấp hơn khá.", "+ Khá: 50% số tiêu chuẩn đạt điểm khá trở lên, còn lại không thấp hơn đạt.", "+ Đạt: 65% số tiêu chuẩn đạt yêu cầu trở lên.", "- Bình điểm kiến thức của từng quân nhân như sau:", "+ Giỏi: Trả lời đúng, đủ nội dung có kiến thức chắc chắn", "+ Khá: Trả lời đúng, đủ nội dung nhưng chưa thật chắc chắn.", "+ Đạt: Trả lời đúng từ 1/2 (một phần hai) nội dung trở lên.", "- Đánh giá điểm huấn luyện của từng quân nhân theo từng chuyên ngành là căn cứ vào điểm của các cá nhân thực hành tiêu chuẩn và điểm kiến thức các nội dung chuyên ngành.", "+ Giỏi: Điểm thực hành giỏi, điểm kiến thức khá trở lên", "+ Khá: Điểm thực hành khá, điểm kiến thức đạt yêu cầu trở lên", "+ Đạt: Điểm thực hành và điểm kiến thức đều đạt yêu cầu. Hoặc điểm thực hành khá trở lên, điểm kiến thức không đạt yêu cầu nhưng điểm quân bình phải đạt từ 5,0 trở lên thì được bình đạt yêu cầu ở mức thấp nhất. Trường hợp không kiểm tra được điểm kiến thức thì điểm của cá nhân chỉ có điểm thực hành tiêu chuẩn.", "- Đánh giá điểm huấn luyện của phân đội theo từng chuyên ngành của từng quân nhân xác định như sau:", "+ Giỏi: 90% quân số đạt yêu cầu trở lên, trong đó có 50% số quân nhân đạt điểm giỏi.", "+ Khá: 80% số quân nhân đạt yêu cầu trở lên, trong đó có 50% số quân nhân đạt điểm khá trở lên.", "+ Đạt: 70% số quân nhân đạt yêu cầu trở lên.", "- Đánh giá điểm huấn luyện của phân đội theo từng chuyên ngành khi có cả điểm thực hành tiêu chuẩn phân đội và điểm huấn luyện của từng quân nhân xác định như sau:", "+ Giỏi: Điểm thực hành của phân đội giỏi, điểm tính theo từng quân nhân khá trở lên.", "+ Khá: Điểm thực hành của phân đội khá, điểm tính theo từng quân nhân đạt yêu cầu trở lên", "+ Đạt: Điểm thực hành của phân đội và điểm tính theo từng quân nhân đạt yêu cầu", "- Bình điểm theo thang điểm 10", "Xuất sắc: 10 điểm; Giỏi: từ 8 đến dưới 10 điểm; khá: từ 6,6 đến dưới 8 điểm; đạt: từ 5,0 đến dưới 6,6 điểm."]};
+const PHAO_THU_STANDARDS = [{"num": 1, "group": "canhan", "title": "Kiểm tra hiệu chỉnh vị trí số không", "conditions": ["- Pháo đã ở tư thế dùng và đặt trên bãi bằng", "- Bọt nước thăng bằng tập đã hiệu chỉnh chính xác", "- Các dụng cụ và người phục vụ sẵn sàng", "- Chính xác:", "+ Giỏi: Không sai", "+ Khá: sai 0-01", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "5.30", "night": "6.30"}, "kha": {"day": "6.30", "night": "7.30"}, "dat": {"day": "7.30", "night": "8.30"}}, {"equip": "Pháo phản lực", "level": "", "gioi": {"day": "4.00", "night": "5.00"}, "kha": {"day": "5.00", "night": "6.00"}, "dat": {"day": "6.00", "night": "7.00"}}]}, {"num": 2, "group": "canhan", "title": "Kiểm tra hiệu chỉnh đường ngắm 30-00", "conditions": ["- Pháo đã ở tư thế dùng và đặt trên bãi bằng", "- Vị trí số 0 đã kiểm tra hiệu chỉnh chính xác, kính ngắm đã được lắp sẵn", "- Pháo đã được tháo kim hỏa và dán chỉ miệng nòng; xe pháo đã được lắp đĩa kiểm tra", "- Các dụng cụ và người phục vụ sẵn sàng", "- Chính xác:", "+ Giỏi: Không sai", "+ Khá: sai 0-01", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "4.30", "night": "6.30"}, "kha": {"day": "5.30", "night": "7.30"}, "dat": {"day": "6.30", "night": "8.30"}}, {"equip": "Pháo phản lực", "level": "", "gioi": {"day": "5.00", "night": "6.00"}, "kha": {"day": "6.00", "night": "7.00"}, "dat": {"day": "7.00", "night": "8.00"}}]}, {"num": 3, "group": "canhan", "title": "Kiểm tra hiệu chỉnh thước góc bắn", "conditions": ["- Pháo đã ở tư thế dùng, bệ kiểm tra được lau sạch.", "- Thước góc bắn đã đặt lên bệ kiểm tra và để sai về chiều dương (sai 0-04 hoặc 0-06).", "- Các dụng cụ và người phục vụ sẵn sàng.", "- Sai số cho phép không quá 0,5 ly giác hoặc 1 vạch trên bọt nước thước góc bắn"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo / Pháo phản lực", "level": "", "gioi": {"day": "3.00", "night": "4.00"}, "kha": {"day": "4.00", "night": "5.00"}, "dat": {"day": "5.00", "night": "6.00"}}]}, {"num": 4, "group": "canhan", "title": "Nhận dạng và phân lô, loại đạn", "conditions": ["- Mỗi loại pháo kiểm tra phải có đủ 3 bộ thẻ đạn theo hòm đạn (mỗi bộ 3 viên đạn đuôi liền, đạn đuôi rời gồm đầu đạn, ống phóng hoặc vòng cản) với các ký hiệu lô, năm khác nhau.", "- Đọc và giải thích các ký hiệu ghi trên 1 bộ thẻ đạn, cách phân lô loại.", "- Sai không quá một bộ"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo / Pháo phản lực", "level": "", "gioi": {"day": "3.00", "night": "4.00"}, "kha": {"day": "4.00", "night": "5.00"}, "dat": {"day": "5.00", "night": "6.00"}}]}, {"num": 5, "group": "canhan", "title": "Thao tác đạn, ngòi, liều (vòng cản)", "conditions": ["- Chuẩn bị sẵn 3 viên đạn hoàn chỉnh (tùy theo loại đạn kiểm tra nhưng phải có đủ nút, nắp) và các nắp được nới lỏng trước khi kiểm tra.", "- Thao tác đạn, ngòi, liều theo khẩu lệnh.", "- Các dụng cụ thao tác ngòi, liều (vòng cản) đã được chuẩn bị sẵn."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "0.50", "night": "1.00"}, "kha": {"day": "1.00", "night": "1.15"}, "dat": {"day": "1.15", "night": "1.30"}}, {"equip": "Pháo phản lực", "level": "", "gioi": {"day": "1.30", "night": "1.45"}, "kha": {"day": "1.45", "night": "2.00"}, "dat": {"day": "2.00", "night": "2.15"}}]}, {"num": 6, "group": "canhan", "title": "Tháo lắp khóa nòng", "conditions": ["- Pháo đã ở tư thế tháo, lắp khóa nòng", "- Thân đóng mở đã được đặt trên bàn và yêu cầu phải tháo lắp tất cả các chi tiết trên thân đóng mở."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "3.00", "night": "3.40"}, "kha": {"day": "3.40", "night": "4.00"}, "dat": {"day": "4.00", "night": "4.20"}}]}, {"num": 7, "group": "canhan", "title": "Lấy hướng chuẩn cho pháo", "conditions": ["- Lấy hướng chuẩn bằng 2 cọc chuẩn hoặc phương hướng bàn", "- Nòng pháo khái lược nằm trên hướng chuẩn hoặc hướng vào độ hướng định lấy (sai lệch khoảng 10 ly giác)", "- Kính ngắm đã lắp sẵn, phần tử đã về quy định, bọt nước tập trung chính xác.", "- Biết độ hướng ngắm lại và vị trí ngắm.", "- Chính xác:", "+ Giỏi: Không sai", "+ Khá: sai 0-01", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "1.10", "night": "2.20"}, "kha": {"day": "1.20", "night": "2.40"}, "dat": {"day": "1.30", "night": "3.00"}}, {"equip": "Pháo phản lực", "level": "", "gioi": {"day": "1.20", "night": "3.00"}, "kha": {"day": "1.40", "night": "3.20"}, "dat": {"day": "1.50", "night": "3.40"}}]}, {"num": 8, "group": "canhan", "title": "Đánh dấu hướng chuẩn", "conditions": ["- Nòng pháo đã ở trên hướng chuẩn, các phần tử trên bộ phận ngắm đã về quy định, bọt nước ngang dọc trên giá ngắm tập trung", "- Pháo thủ được biết trước điểm dấu (nếu là kính K1 được giá đúng quy định và có người phục vụ)", "- Đánh dấu điểm dấu chính, phụ và báo cáo (nếu là Kđt phải tính ra độ lệch và báo cáo, thời gian được tăng 10 giây)", "- Chính xác:", "+ Giỏi: Không sai; + Khá: sai 0-01;", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo / Pháo phản lực", "level": "", "gioi": {"day": "1.00", "night": "2.00"}, "kha": {"day": "1.10", "night": "2.30"}, "dat": {"day": "1.20", "night": "2.40"}}]}, {"num": 9, "group": "canhan", "title": "Nạp đạn pháo", "conditions": ["- Đạn đã chuẩn bị đầy đủ (ngòi, đầu đạn,và ống thuốc phóng) đúng trọng lượng", "- Có người phục vụ chuyển đạn và ống phóng.", "- Đạn nạp cả đầu đạn và ống thuốc phóng", "- Khi nạp yêu cầu chỉ đưa đầu đạn và ống liều đến cửa hộp khóa nòng.", "- Số lượng nạp: 05 viên", "- Không có viên đạn bị rơi hoặc để đầu đạn va vào hộp khóa nòng."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "2.00", "night": "3.00"}, "kha": {"day": "2.30", "night": "3.45"}, "dat": {"day": "3.00", "night": "4.30"}}]}, {"num": 10, "group": "canhan", "title": "Nạp đạn pháo phản lực", "conditions": ["- Có 3 viên đạn đã lắp đủ ngòi, vòng cản( nếu có). Đạn để trong hòm cách xe từ 30 đến 40 m ở bên phải, bên trái hoặc phía sau.", "- Nòng để ở góc bắn thuận lợi nhất cho tư thế nạp đạn.", "- Bệ đứng nạp đạn đã chuẩn bị sẵn.", "- Mỗi xe có 3 pháo thủ làm động tác nạp đạn", "- Không được để đạn rơi hay va ngòi vào ống (rãnh), nạp đạn quá mấu."], "equipTags": ["Pháo phản lực"], "hasCalc": false, "rows": [{"equip": "Pháo phản lực", "level": "", "gioi": {"day": "5.00", "night": "7.30"}, "kha": {"day": "6.00", "night": "9.00"}, "dat": {"day": "7.00", "night": "10.30"}}]}, {"num": 11, "group": "canhan", "title": "Tháo đạn pháo phản lực", "conditions": ["- Có 3 viên đạn đang nạp ở trong nòng pháo, pháo thủ đứng trên bệ chờ lệnh.", "- Hòm đạn để cách xe từ 30 đến 40 m ở bên phải, bên trái hoặc phía sau.", "- Mỗi xe có 3 pháo thủ làm động tác tháo đạn", "- Không được để đạn rơi hay va ngòi vào ống rãnh."], "equipTags": ["Pháo phản lực"], "hasCalc": false, "rows": [{"equip": "Pháo phản lực", "level": "", "gioi": {"day": "4.00", "night": "5.00"}, "kha": {"day": "4.30", "night": "5.30"}, "dat": {"day": "5.00", "night": "6.00"}}]}, {"num": 12, "group": "canhan", "title": "Thay đổi phần tử trên giá ngắm", "conditions": ["- Nòng pháo đang ở 1 góc bắn nào đó, kính ngắm đã có một độ hướng ngắm vào điểm dấu. Bọt nước ngang, dọc tập trung chính xác.", "- Thay đổi khoảng 0-50 về hướng (trong giới hạn cho phép không phải di càng hoặc hướng đầu xe), khoảng 10 thước tầm (500m), khoảng 0-15 độ tà.", "- Lấy phần tử xong làm động tác ngắm.", "- Chính xác:", "+ Giỏi: Không sai", "+ Khá: sai 0-01", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "", "gioi": {"day": "0.45", "night": "1.00"}, "kha": {"day": "0.55", "night": "1.20"}, "dat": {"day": "1.05", "night": "1.30"}}, {"equip": "Pháo phản lực", "level": "", "gioi": {"day": "0.30", "night": "0.45"}, "kha": {"day": "0.40", "night": "1.00"}, "dat": {"day": "0.50", "night": "1.15"}}]}, {"num": 13, "group": "canhan", "title": "Tìm và tính lượng sửa sai số góc tầm và sai số đường ngắm", "conditions": ["- Pháo ở tư thế dùng và đã đánh dấu có độ hướng đầu tiên.", "- Phương hướng bàn giá sẵn và đã ngắm trùng đường tin chữ thập với chỉ dán đuôi nòng và miệng nòng.", "- Các dụng cụ và bảng tính mẫu đã chuẩn bị sẵn bên pháo.", "- Có người phục vụ tại phương hướng bàn", "- Thực hành tìm lượng sửa sai số góc tầm và sai số đường ngắm ở 3 góc tầm rồi ghi vào bảng mẫu, báo cáo người kiểm tra.", "- Chính xác: + Giỏi: Không sai;", "+ Khá: sai 0-01; + Đạt: sai 0-02"], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo / Pháo phản lực", "level": "", "gioi": {"day": "9.30", "night": ""}, "kha": {"day": "10.30", "night": ""}, "dat": {"day": "11.30", "night": ""}}]}, {"num": 14, "group": "canhan", "title": "Tính lượng sửa gió mặt đất", "conditions": ["- Biết phương vị hướng chuẩn, phương vị gió, tốc độ gió mặt đất, loại vòng cản và cự ly bắn", "- Chính xác:", "+ Giỏi: Không sai", "+ Khá: sai 0-01", "+ Đạt: sai 0-02"], "equipTags": ["Pháo phản lực"], "hasCalc": true, "rows": [{"equip": "Pháo phản lực", "level": "", "gioi": {"day": "0.30", "night": ""}, "kha": {"day": "0.40", "night": ""}, "dat": {"day": "0.50", "night": ""}}]}, {"num": 15, "group": "canhan", "title": "Tính lượng sửa hướng bắn", "conditions": ["- Biết trước các giãn cách và liều định bắn để làm công tác chuẩn bị.", "- Được dùng các bảng tính trước.", "- Thực hành tính lượng sửa hướng bắn cho trung đội, đại đội với giãn cách đều và không đều.", "- Nếu cP biên chế 6 khẩu thời gian tăng ½", "- Biên chế 2 khẩu thời gian giảm ½", "- Chính xác:", "+ Giỏi: Không sai;", "+ Khá: sai 0-01;", "+ Đạt: sai 0-02"], "equipTags": ["Các loại pháo"], "hasCalc": true, "rows": [{"equip": "Các loại pháo — Hướng bắn tập hỏa cPB (4 khẩu)", "level": "", "gioi": {"day": "0.30", "night": ""}, "kha": {"day": "0.35", "night": ""}, "dat": {"day": "0.40", "night": ""}}, {"equip": "Các loại pháo — Hướng bắn thích hợp cPB (4 khẩu)", "level": "", "gioi": {"day": "0.40", "night": ""}, "kha": {"day": "0.45", "night": ""}, "dat": {"day": "0.50", "night": ""}}, {"equip": "Các loại pháo — Dùng máy tính", "level": "", "gioi": {"day": "0.20", "night": ""}, "kha": {"day": "0.25", "night": ""}, "dat": {"day": "0.30", "night": ""}}]}, {"num": 16, "group": "canhan", "title": "Tính lượng sửa kỹ thuật trận địa", "conditions": ["- Được biết trước liều tính, góc tầm tính, sai số sơ tốc của khẩu đầu đàn và khẩu tính, số dấu trọng lượng đạn, độ chênh sâu, chênh cao. Mẫu tính và giấy nháp đã chuẩn bị đầy đủ", "- Độ chênh góc tầm và hướng tính từ 1-00 đến 2-00.", "- Thực hành tính lượng sửa và ghi vào bảng tính lượng sửa riêng khẩu đội cho khẩu không phải là đầu đàn ở 1 liều, 1 hướng với 3 góc tầm.", "- Chính xác: + Giỏi: Không sai;", "+ Khá: sai 0-00,5; + Đạt: sai 0-01"], "equipTags": ["Các loại pháo"], "hasCalc": true, "rows": [{"equip": "Các loại pháo — Dùng bảng tính sẵn", "level": "", "gioi": {"day": "4.00", "night": ""}, "kha": {"day": "4.30", "night": ""}, "dat": {"day": "5.00", "night": ""}}, {"equip": "Các loại pháo — Dùng bảng bắn để tra", "level": "", "gioi": {"day": "9.00", "night": ""}, "kha": {"day": "10.00", "night": ""}, "dat": {"day": "11.30", "night": ""}}, {"equip": "Các loại pháo — Dùng máy tính", "level": "", "gioi": {"day": "2.30", "night": ""}, "kha": {"day": "3.00", "night": ""}, "dat": {"day": "3.30", "night": ""}}]}, {"num": 17, "group": "canhan", "title": "Khẩu đội trưởng chấp hành khẩu lệnh bắn và chỉ huy bắn không có pháo thủ", "conditions": ["- Biết trước độ hướng điểm dấu chính, phụ.", "- Bảng lượng sửa riêng khẩu đội.", "- Có tính lượng sửa dấu trọng lượng đạn vào khẩu lệnh bắn đầu tiên.", "- Xử lý 1 đến 2 tình huống trong quá trình chấp hành khẩu lệnh bắn và chỉ huy bắn", "- Bảng ghi chỉ huy bắn và giấy nháp đã chuẩn bị sẵn", "- Chính xác: + Giỏi: Không sai;", "+ Khá: sai 0-01; + Đạt: sai 0-02", "- Quy tắc: + Giỏi: không sai phạm; + Khá: sai phạm 1÷2 quy tắc; + Đạt: sai 3 quy tắc", "- Bình điểm theo kết quả thấp nhất của mức độ chính xác hoặc vi phạm quy tắc"], "equipTags": ["Các loại pháo"], "hasCalc": false, "rows": [{"equip": "Các loại pháo", "level": "", "gioi": {"day": "3.30", "night": ""}, "kha": {"day": "4.00", "night": ""}, "dat": {"day": "4.30", "night": ""}}]}, {"num": 18, "group": "canhan", "title": "Trung, đại đội chấp hành khẩu lệnh bắn và chỉ huy bắn không có pháo thủ", "conditions": ["- Biết trước độ hướng điểm dấu các khẩu (xe chiến đấu).", "- Biết giãn cách các khẩu (xe)so với khẩu (xe) đầu đàn.", "- Xử lý 1 đến 2 tình huống trong quá trình chấp hành khẩu lệnh bắn và chỉ huy bắn", "- Bảng ghi chỉ huy bắn và giấy nháp đã chuẩn bị sẵn", "- Chính xác:", "+ Giỏi: Không sai;", "+ Khá: sai 0-01;", "+ Đạt: sai 0-02", "- Quy tắc:", "+ Giỏi: không sai phạm; + Khá: sai phạm 1÷2 quy tắc; + Đạt: sai 3 quy tắc", "- Bình điểm theo kết quả thấp nhất của mức độ chính xác hoặc vi phạm quy tắc"], "equipTags": ["Các loại pháo"], "hasCalc": false, "rows": [{"equip": "Các loại pháo", "level": "", "gioi": {"day": "3.00", "night": ""}, "kha": {"day": "3.30", "night": ""}, "dat": {"day": "4.00", "night": ""}}]}, {"num": 19, "group": "tapthe", "title": "Dùng pháo không có thiết bị", "conditions": ["- Khẩu đội được biên chế đủ", "- Phụ tùng theo pháo đã được cài sẵn trên pháo", "- Kính ngắm trực tiếp, gián tiếp do số 2, số 1 xách trên tay.", "- Dùng pháo xong các dụng cụ, phụ tùng phải sắp xếp đúng vị trí quy định.", "- Hòm phụ tùng khẩu đội đặt bên cạnh pháo theo quy định.", "- Pháo xe kéo được đặt trên bãi bằng hoặc công sự giản đơn (nếu trong công sự theo tiêu chuẩn được chuẩn bị trước)."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "2.30", "night": "3.30"}, "kha": {"day": "3.30", "night": "4.40"}, "dat": {"day": "4.30", "night": "6.00"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "3.30", "night": "4.40"}, "kha": {"day": "4.30", "night": "6.00"}, "dat": {"day": "5.30", "night": "7.00"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "4.30", "night": "6.00"}, "kha": {"day": "5.30", "night": "7.00"}, "dat": {"day": "6.30", "night": "8.10"}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "1.20", "night": "2.00"}, "kha": {"day": "1.30", "night": "2.15"}, "dat": {"day": "1.40", "night": "2.30"}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "1.30", "night": "2.15"}, "kha": {"day": "1.50", "night": "2.30"}, "dat": {"day": "2.10", "night": "2.45"}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "2.00", "night": "3.00"}, "kha": {"day": "2.10", "night": "3.15"}, "dat": {"day": "2.20", "night": "3.30"}}]}, {"num": 20, "group": "tapthe", "title": "Dùng pháo có thiết bị", "conditions": ["- Các pháo có lưỡi cày đất mềm dùng pháo ở vị trí đất mềm phải thiết bị bằng lưỡi cày đất mềm có bó thiết bị và đóng đủ cọc sau đuôi càng.", "- Độ nghiêng sau khi thiết bị ≤0-05.", "- Thiết bị xong các dụng cụ phụ tùng phải sắp xếp đúng vị trí quy định."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "13.00", "night": "19.00"}, "kha": {"day": "14.00", "night": "20.30"}, "dat": {"day": "15.00", "night": "22.00"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "13.30", "night": "18.45"}, "kha": {"day": "14.30", "night": "20.45"}, "dat": {"day": "15.30", "night": "22.45"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "14.00", "night": "20.30"}, "kha": {"day": "15.00", "night": "22.00"}, "dat": {"day": "16.00", "night": "23.30"}}]}, {"num": 21, "group": "tapthe", "title": "Thu pháo không có thiết bị", "conditions": ["- Pháo đang ở tư thế dùng.", "- Phụ tùng theo pháo đều ở đúng vị trí thao tác."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "3.30", "night": "5.00"}, "kha": {"day": "4.00", "night": "6.00"}, "dat": {"day": "4.30", "night": "6.30"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "4.00", "night": "6.00"}, "kha": {"day": "4.30", "night": "6.30"}, "dat": {"day": "5.00", "night": "7.00"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "4.30", "night": "6.30"}, "kha": {"day": "5.00", "night": "7.00"}, "dat": {"day": "5.30", "night": "7.30"}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "1.30", "night": "2.15"}, "kha": {"day": "1.40", "night": "2.30"}, "dat": {"day": "1.50", "night": "2.45"}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "1.40", "night": "2.30"}, "kha": {"day": "1.50", "night": "2.45"}, "dat": {"day": "2.00", "night": "3.00"}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "1.50", "night": "2.45"}, "kha": {"day": "2.00", "night": "3.00"}, "dat": {"day": "2.10", "night": "3.15"}}]}, {"num": 22, "group": "tapthe", "title": "Thu pháo có thiết bị", "conditions": ["- Mọi dụng cụ, thiết bị để ở sau đuôi càng.", "- Loại pháo có lưỡi cày tháo rời phải lắp vào và khóa lại."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "6.30", "night": "9.40"}, "kha": {"day": "7.30", "night": "11.00"}, "dat": {"day": "8.30", "night": "12.15"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "8.30", "night": "12.15"}, "kha": {"day": "9.30", "night": "13.45"}, "dat": {"day": "10.30", "night": "15.15"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "9.30", "night": "13.45"}, "kha": {"day": "10.30", "night": "15.15"}, "dat": {"day": "11.30", "night": "17.10"}}]}, {"num": 23, "group": "tapthe", "title": "Đo và tính góc tầm thấp nhất", "conditions": ["- Pháo ở tư thế chiến đấu được biết trước hướng và điểm đo cụ thể, cự ly pháo khối chắn.", "- Nếu kiểm tra khẩu đội thì được biết lượng cộng thêm và điểm đo.", "- Đo góc tà khối chắn trên 3 hướng, 3 liều (liều có sơ tốc lớn nhất, trung bình và nhỏ nhất). Pháo có 2 liều thì tính 2 liều sau đó căn cứ các phần tử khác để tính thước (góc) tầm nhỏ nhất.", "- Không quá 1/3 số khẩu sai 0-02."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "5.30", "night": ""}, "kha": {"day": "6.30", "night": ""}, "dat": {"day": "7.30", "night": ""}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "6.30", "night": ""}, "kha": {"day": "7.30", "night": ""}, "dat": {"day": "8.30", "night": ""}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "7.30", "night": ""}, "kha": {"day": "8.30", "night": ""}, "dat": {"day": "9.30", "night": ""}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "2.30", "night": ""}, "kha": {"day": "3.00", "night": ""}, "dat": {"day": "3.30", "night": ""}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "3.00", "night": ""}, "kha": {"day": "3.30", "night": ""}, "dat": {"day": "4.00", "night": ""}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "3.30", "night": ""}, "kha": {"day": "4.00", "night": ""}, "dat": {"day": "4.30", "night": ""}}]}, {"num": 24, "group": "tapthe", "title": "Thay đổi phần tử lớn", "conditions": ["- Pháo ở tư thế chiến đấu nhưng càng không thiết bị (nếu đã thiết bị khi cần di càng phải thiết bị lại thì tăng 10 phút)", "- Thay đổi từ 20÷40 thước tầm và ngoài xạ giới hướng của pháo", "- Khẩu đội hiệp đồng di càng ngắm vào điểm dấu", "- Chính xác: + Giỏi: Không sai;", "+ Khá: sai 0-01; + Đạt: sai 0-02"], "equipTags": ["Khẩu đội pháo"], "hasCalc": false, "rows": [{"equip": "Khẩu đội pháo", "level": "", "gioi": {"day": "4.00", "night": "6.00"}, "kha": {"day": "5.00", "night": "7.30"}, "dat": {"day": "6.00", "night": "9.00"}}]}, {"num": 25, "group": "tapthe", "title": "Tạo hướng song song bằng ngắm qua lại", "conditions": ["- Khẩu đầu đàn đã lấy và đánh dấu hướng chuẩn xong.", "- Các pháo nhìn thấy kính ngắm của nhau (nếu phải lắp cột nối giá ngắm thì tăng 30 giây).", "- Không quá 1/3 số pháo sai lớn hơn 0-01."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "1.30", "night": "2.15"}, "kha": {"day": "1.50", "night": "2.45"}, "dat": {"day": "2.10", "night": "3.15"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "2.10", "night": "3.15"}, "kha": {"day": "2.30", "night": "3.45"}, "dat": {"day": "2.50", "night": "4.15"}}]}, {"num": 26, "group": "tapthe", "title": "Tạo hướng song song bằng phương hướng bàn", "conditions": ["- Phương hướng bàn đã đặt và nhìn thấy kính ngắm của các pháo và ngược lại.", "- Nòng pháo đã hướng gần chính xác tới hướng chuẩn.", "- Không quá 1/3 số pháo sai lớn hơn 0-01."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "1.30", "night": "2.15"}, "kha": {"day": "1.50", "night": "2.45"}, "dat": {"day": "2.10", "night": "3.15"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "1.50", "night": "2.45"}, "kha": {"day": "2.10", "night": "3.15"}, "dat": {"day": "2.30", "night": "3.45"}}]}, {"num": 27, "group": "tapthe", "title": "Chiếm lĩnh trận địa làm công tác chuẩn bị bắn", "conditions": ["- Pháo đang ở cách trận địa từ 200÷300m, xe pháo vẫn liên kết, trên xe có 4 viên đạn đủ trọng lượng, dụng cụ theo pháo đủ.", "- Cán bộ đã biết trước vị trí đặt pháo và đánh dấu (đường cơ động chiếm lĩnh, đường ra vào).", "- Biết độ hướng ngắm lại và vị trí điểm ngắm xa đã được ghi và chỉ ở thực địa hoặc đánh dấu hướng chuẩn bằng 2 cọc chuẩn.", "- Việc đo liền đội hình chiến đấu, xác định giãn cách giữa các pháo, độ chênh cao, bề sâu, đo thước tầm nhỏ nhất đã làm xong trước khi pháo vào.", "- Khi chiếm lĩnh tất cả các dụng cụ, phụ tùng để đúng vị trí quy định, lấy hướng chuẩn, thiết bị pháo (nếu pháo có lưỡi cày đất mềm và ở vị trí đất mềm thì phải dùng lưỡi cày đất mềm), đánh dấu hướng chuẩn.", "- Không quá 1/3 số pháo lấy HC sai > 0-01."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "14.00", "night": "20.15"}, "kha": {"day": "16.00", "night": "23.45"}, "dat": {"day": "18.00", "night": "26.15"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "17.00", "night": "25.15"}, "kha": {"day": "19.00", "night": "28.45"}, "dat": {"day": "21.00", "night": "31.15"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "20.00", "night": "29.15"}, "kha": {"day": "23.00", "night": "34.45"}, "dat": {"day": "25.30", "night": "38.00"}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "3.00", "night": "4.30"}, "kha": {"day": "4.00", "night": "6.00"}, "dat": {"day": "5.00", "night": "7.30"}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "5.00", "night": "7.30"}, "kha": {"day": "6.00", "night": "9.00"}, "dat": {"day": "7.00", "night": "10.30"}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "7.00", "night": "10.30"}, "kha": {"day": "8.00", "night": "12.00"}, "dat": {"day": "9.00", "night": "13.30"}}]}, {"num": 28, "group": "tapthe", "title": "Triển khai chiếm lĩnh trận địa để bắn khi gặp địch", "conditions": ["- Phân đội đang trong đội hình hành quân, chưa biết vị trí trận địa. Khi có lệnh nhanh chóng triển khai ngay ven đường, thiết bị lưỡi cày đất cứng; nòng pháo hướng về mục tiêu sẵn sàng nhận nhiệm vụ.", "- Pháo bệ tỳ, thời gian được tăng 1 phút."], "equipTags": ["Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "4.00", "night": "6.00"}, "kha": {"day": "5.00", "night": "7.50"}, "dat": {"day": "6.00", "night": "9.00"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "6.00", "night": "9.00"}, "kha": {"day": "7.00", "night": "10.30"}, "dat": {"day": "8.00", "night": "12.00"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "7.00", "night": "10.30"}, "kha": {"day": "8.00", "night": "12.00"}, "dat": {"day": "9.00", "night": "13.30"}}]}, {"num": 29, "group": "tapthe", "title": "Rời khỏi trận địa", "conditions": ["- Xe cách trận địa 200÷300m.", "- Pháo đang ở tư thế chiến đấu (pháo trong công sự được tăng 1 phút)", "- Kéo pháo ra khỏi trận địa từ 200÷300m."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "13.30", "night": "19.45"}, "kha": {"day": "14.30", "night": "21.45"}, "dat": {"day": "16.30", "night": "23.45"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "16.30", "night": "23.45"}, "kha": {"day": "19.30", "night": "29.15"}, "dat": {"day": "22.30", "night": "33.45"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "19.30", "night": "29.15"}, "kha": {"day": "22.30", "night": "33.45"}, "dat": {"day": "25.30", "night": "38.15"}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "2.30", "night": "3.45"}, "kha": {"day": "3.30", "night": "5.15"}, "dat": {"day": "4.30", "night": "6.45"}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "4.30", "night": "6.45"}, "kha": {"day": "5.30", "night": "8.15"}, "dat": {"day": "6.30", "night": "9.45"}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "6.30", "night": "9.45"}, "kha": {"day": "7.30", "night": "10.45"}, "dat": {"day": "8.30", "night": "12.45"}}]}, {"num": 30, "group": "tapthe", "title": "Dịch chuyển ngắn", "conditions": ["- Pháo cơ động dịch chuyển cách trận địa 300÷500m (cả dùng pháo có thiết bị sau khi chiếm lĩnh)", "- Thời gian thu pháo có thiết bị.", "- Dùng pháo (có thiết bị).", "- Trận địa dịch chuyển (đã lót sẵn đạn 0,5 cơ số) cơ bản đã biết vị trí đặt pháo, độ hướng điểm dấu, độ hướng để lấy hướng chuẩn, đường cơ động chiếm lĩnh, đào sẵn hố thiết bị đuôi càng", "- Việc đo liền đội hình chiến đấu, xác định giãn cách các pháo, độ chênh cao, bề sâu, đo thước (góc) tầm nhỏ nhất đã làm khi trinh sát trận địa.", "- Ngay khi nổ súng ở dồn dập trước, các xe kéo pháo được phép nổ máy, cơ động đợi sẵn tại trận địa.", "- Các vật chất không cần thiết bỏ lại thu sau (hoặc cử 1 bộ phận bốc xếp ngay khi xe đến)."], "equipTags": ["Pháo phản lực", "Pháo xe kéo"], "hasCalc": false, "rows": [{"equip": "Pháo xe kéo", "level": "k", "gioi": {"day": "33.00", "night": "40.00"}, "kha": {"day": "36.00", "night": "43.30"}, "dat": {"day": "39.00", "night": "46.30"}}, {"equip": "Pháo xe kéo", "level": "b", "gioi": {"day": "38.00", "night": "46.30"}, "kha": {"day": "41.00", "night": "49.30"}, "dat": {"day": "44.00", "night": "52.30"}}, {"equip": "Pháo xe kéo", "level": "c", "gioi": {"day": "42.00", "night": "48.30"}, "kha": {"day": "45.00", "night": "51.30"}, "dat": {"day": "48.00", "night": "54.30"}}, {"equip": "Pháo phản lực", "level": "k", "gioi": {"day": "4.50", "night": "6.15"}, "kha": {"day": "5.10", "night": "6.45"}, "dat": {"day": "5.30", "night": "7.15"}}, {"equip": "Pháo phản lực", "level": "b", "gioi": {"day": "5.10", "night": "8.15"}, "kha": {"day": "5.40", "night": "7.30"}, "dat": {"day": "6.10", "night": "8.15"}}, {"equip": "Pháo phản lực", "level": "c", "gioi": {"day": "5.50", "night": "7.45"}, "kha": {"day": "6.10", "night": "8.15"}, "dat": {"day": "6.30", "night": "8.45"}}]}, {"num": 31, "group": "tapthe", "title": "Đo liền trận địa bằng bản đồ kết hợp khí tài", "conditions": ["- Dùng phương hướng bàn và kính ngắm để xác định tọa độ khẩu đầu đàn.", "- Sai số không quá 1mm theo tỷ lệ bản đồ (tự xác định điểm địa hình); sai không quá 10m (người kiểm tra cho tọa độ điểm địa hình)."], "equipTags": ["Các loại pháo"], "hasCalc": false, "rows": [{"equip": "Các loại pháo — Cán bộ trung, đại đội", "level": "", "gioi": {"day": "15.00", "night": ""}, "kha": {"day": "17.00", "night": ""}, "dat": {"day": "20.00", "night": ""}}]}];
+
+function norm6000(v) { let r = v % 6000; if (r < 0) r += 6000; return r; }
+function roundHalfUp(x) { return x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5); }
+function fmtMil(v, signed = false) {
+  const r = roundHalfUp(v);
+  const sign = r < 0 ? "-" : (signed && r > 0 ? "+" : "");
+  const a = Math.abs(r);
+  return `${sign}${Math.floor(a / 100)}-${String(a % 100).padStart(2, "0")}`;
+}
+function fmtNum(v, dec = 1) { if (!isFinite(v)) return "Lỗi"; return Number(v.toFixed(dec)).toString(); }
+function spanVal(v) { return `<span class="val">${v}</span>`; }
+function spanSub(v) { return `<span class="subval">(${v})</span>`; }
+
+function parseMinSec(str) {
+  if (!str) return null;
+  const s = String(str).trim().replace(",", ".").replace(":", ".");
+  if (!s) return null;
+  const parts = s.split(".");
+  const mins = parseInt(parts[0], 10);
+  if (isNaN(mins) || mins < 0) return null;
+  let secs = 0;
+  if (parts.length > 1 && parts[1] !== "") {
+    const rawSec = parts[1].length === 1 ? parts[1] + "0" : parts[1].slice(0, 2);
+    secs = parseInt(rawSec, 10);
+    if (isNaN(secs) || secs < 0 || secs >= 60) return null;
+  }
+  return mins * 60 + secs;
+}
+function fmtMinSec(totalSec) {
+  if (totalSec === null || !isFinite(totalSec)) return "—";
+  const r = Math.round(totalSec);
+  return `${Math.floor(r / 60)}.${String(r % 60).padStart(2, "0")}`;
+}
+
+function getVal(id, allowEmpty = false, defVal = 0) {
+  const el = document.getElementById("inp_" + id);
+  if (!el) return defVal;
+  let raw = el.value.trim();
+  if (raw === "") return allowEmpty ? defVal : null;
+  raw = raw.replace(/,/g, ".");
+  const n = parseFloat(raw);
+  return isNaN(n) ? null : n;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+const state = {
+  mainTab: "calc",
+  activeCalcId: "tc14",
+  tc15Guns: 4,
+  filterGroup: "all",
+  filterEquip: "all",
+  searchQuery: "",
+  openCards: new Set([14, 15, 16]),
+  lastResultPlain: "",
+  nightMode: false
+};
+
+function getTc15Sections(guns) {
+  const gcFields = [];
+  for (let k = 2; k <= guns; k++) {
+    gcFields.push({ id: "GC" + k, label: `GC${k} (m)` });
+  }
+  return [
+    { heading: `Giãn cách các khẩu so với khẩu đầu đàn (Biên chế ${guns} khẩu)`, rows: [gcFields] },
+    { heading: "Thông số hướng bắn & cự ly", rows: [[{ id: "D", label: "HB (ly giác)" }, { id: "E", label: "DF (m)" }]] }
+  ];
+}
+
+const CALC_PROGRAMS = [
+  {
+    id: "tc14",
+    tcNum: 14,
+    badge: "TC 14",
+    shortTitle: "Tính lượng sửa gió mặt đất",
+    timeTag: "Giỏi 0.30",
+    title: "TC 14 — Tính lượng sửa gió mặt đất",
+    note: "Nhập các góc theo số ly giác không dấu gạch (vd: 36-00 nhập 3600, LCH +2-00 nhập 200). Bước 2 (Vgd, Vgn, gd, gn) có thể để trống nếu chỉ tìm Δg và Vg.",
+    normHtml: `<span class="pill pill-gioi">Giỏi: 0.30</span>
+      <span class="pill pill-kha">Khá: 0.40</span>
+      <span class="pill pill-dat">Đạt: 0.50</span>
+      <span style="color:var(--text-soft);">• Chính xác: Giỏi 0 | Khá sai 0-01 | Đạt sai 0-02</span>`,
+    getSections: () => [
+      {
+        heading: "Bước 1: Tính góc gió (Δg) và vận tốc gió (Vg)",
+        rows: [
+          [{ id: "A", label: "Vgmđ (m/s)" }, { id: "B", label: "αHC (ly giác)" }],
+          [{ id: "C", label: "αgmđ (ly giác)" }, { id: "D", label: "LCH (ly giác)" }]
+        ]
+      },
+      {
+        heading: "Bước 2: Tính lượng sửa tầm (ΔD) và hướng (ΔH) — tùy chọn",
+        rows: [
+          [{ id: "E", label: "Vgd", opt: true }, { id: "F", label: "Vgn", opt: true }],
+          [{ id: "G", label: "gd", opt: true }, { id: "H", label: "gn", opt: true }]
+        ]
+      }
+    ],
+    getExample: () => ({ A: 4, B: 3600, C: 1000, D: 200, E: 6, F: 1, G: 1.9, H: 5.3 }),
+    calc() {
+      const A = getVal("A"), B = getVal("B"), C = getVal("C"), D = getVal("D");
+      if ([A, B, C, D].includes(null)) return showCalcError("Vui lòng nhập đủ Vgmđ, αHC, αgmđ, LCH!");
+      const dg = norm6000(B - C + D);
+      const Vg = 1.4 * A;
+      let signD = "+", signH = "+";
+      if (dg >= 0 && dg <= 1500) { signD = "+"; signH = "+"; }
+      else if (dg > 1500 && dg <= 3000) { signD = "-"; signH = "+"; }
+      else if (dg > 3000 && dg <= 4500) { signD = "-"; signH = "-"; }
+      else { signD = "+"; signH = "-"; }
+
+      let html = `Δg = ${spanVal(fmtNum(dg, 0))} ${spanSub(fmtMil(dg))} &nbsp;|&nbsp; Vg = ${spanVal(fmtNum(Vg, 2))} ${spanSub("≈ " + roundHalfUp(Vg))}<br>`;
+      html += `Dấu theo bảng Δg: Tầm (D) mang dấu ${spanVal(signD)}, Hướng (H) mang dấu ${spanVal(signH)}`;
+      let plain = `TC 14 — Tính lượng sửa gió mặt đất\nΔg = ${fmtNum(dg, 0)} (${fmtMil(dg)}) | Vg = ${fmtNum(Vg, 2)} (≈ ${roundHalfUp(Vg)})\nDấu: D(${signD}), H(${signH})`;
+
+      const E = getVal("E", true, null), F = getVal("F", true, null), G = getVal("G", true, null), H = getVal("H", true, null);
+      if (E !== null && F !== null && G !== null && H !== null) {
+        const dD = E * G;
+        const dH = F * H;
+        html += `<br>ΔD = ${spanVal(signD + " " + fmtNum(dD, 2))} &nbsp;|&nbsp; ΔH = ${spanVal(signH + " " + fmtNum(dH, 2))}`;
+        plain += `\nΔD = ${signD}${fmtNum(dD, 2)} | ΔH = ${signH}${fmtNum(dH, 2)}`;
+      }
+      showCalcResult(html, plain);
+    }
+  },
+  {
+    id: "tc15",
+    tcNum: 15,
+    badge: "TC 15",
+    shortTitle: "Tính lượng sửa hướng bắn",
+    timeTag: "Máy tính 0.20",
+    title: "TC 15 — Tính lượng sửa hướng bắn",
+    note: "Nhập giãn cách các khẩu GC2, GC3... (m), khoảng hướng bắn HB (ly giác, vd 0-15 nhập 15), cự ly DF (m, vd 12600). Hỗ trợ chọn biên chế 2, 4 hoặc 6 khẩu.",
+    normHtml: `<span style="color:var(--text-soft);"><b>Máy tính (4 khẩu):</b></span>
+      <span class="pill pill-gioi">Giỏi: 0.20</span>
+      <span class="pill pill-kha">Khá: 0.25</span>
+      <span class="pill pill-dat">Đạt: 0.30</span>
+      <span style="color:var(--text-soft);">• Tập hỏa: 0.30/0.35/0.40 • Thích hợp: 0.40/0.45/0.50</span>`,
+    getSections: () => getTc15Sections(state.tc15Guns),
+    getExample: () => ({ GC2: 47, GC3: 51, GC4: 83, GC5: 112, GC6: 145, D: 15, E: 12600 }),
+    calc() {
+      const D = getVal("D"), E = getVal("E");
+      if (D === null || E === null) return showCalcError("Vui lòng nhập đủ HB và DF!");
+      if (E === 0) return showCalcError("Cự ly DF phải khác 0!");
+      const rows = [];
+      for (let k = 2; k <= state.tc15Guns; k++) {
+        const gc = getVal("GC" + k);
+        if (gc === null) return showCalcError(`Vui lòng nhập giãn cách GC${k}!`);
+        const lth = gc / (0.001 * E);
+        const hbShift = -(k - 1) * D;
+        const lsh = lth + hbShift;
+        rows.push({ k, lth, hbShift, lsh });
+      }
+      let html = `<div class="table-wrap"><table class="tac-table">
+        <tr><th>Khẩu</th><th>LTH</th><th>HB</th><th>LSH (H)</th></tr>`;
+      let plain = `TC 15 — Tính lượng sửa hướng bắn (${state.tc15Guns} khẩu, HB=${D}, DF=${E})\n`;
+      rows.forEach(r => {
+        const lthSign = r.lth >= 0 ? "+" : "";
+        html += `<tr>
+          <td><b>K${r.k}</b></td>
+          <td>${lthSign}${fmtNum(r.lth, 1)} (${fmtMil(r.lth, true)})</td>
+          <td>${fmtMil(r.hbShift, true)}</td>
+          <td>${spanVal(fmtNum(r.lsh, 1))} ${spanSub(fmtMil(r.lsh, true))}</td>
+        </tr>`;
+        plain += `K${r.k}: LTH=${lthSign}${fmtNum(r.lth, 1)} (${fmtMil(r.lth, true)}) | HB=${fmtMil(r.hbShift, true)} | LSH=${fmtNum(r.lsh, 1)} (${fmtMil(r.lsh, true)})\n`;
+      });
+      html += `</table></div>`;
+      showCalcResult(html, plain.trim());
+    }
+  },
+  {
+    id: "tc16",
+    tcNum: 16,
+    badge: "TC 16",
+    shortTitle: "Tính lượng sửa kỹ thuật trận địa",
+    timeTag: "Máy tính 2.30",
+    title: "TC 16 — Tính lượng sửa kỹ thuật trận địa (LSR khẩu đội)",
+    note: "Nhập dữ kiện kể cả dấu (BS âm nếu đứng sau pháo đầu đàn, CC âm nếu thấp hơn pháo đầu đàn). Góc đo nhập theo ly giác (vd: 3-97,5 nhập 397.5; 4-00 nhập 400).",
+    normHtml: `<span style="color:var(--text-soft);"><b>Máy tính:</b></span>
+      <span class="pill pill-gioi">Giỏi: 2.30</span>
+      <span class="pill pill-kha">Khá: 3.00</span>
+      <span class="pill pill-dat">Đạt: 3.30</span>
+      <span style="color:var(--text-soft);">• Bảng tính sẵn: 4.00/4.30/5.00 • Bảng bắn tra: 9.00/10.00/11.30</span>`,
+    getSections: () => [
+      {
+        heading: "Thông số khẩu đội & Độ hướng đầu tiên (ĐHĐT)",
+        rows: [[{ id: "A", label: "BS (m)" }, { id: "B", label: "CC (h, m)" }, { id: "R", label: "ĐHĐT (ly giác)" }]]
+      },
+      {
+        heading: "Mức 1 (GT1)",
+        rows: [
+          [{ id: "C", label: "GT1" }, { id: "D", label: "DF1 (m)" }, { id: "E", label: "XLZ1" }],
+          [{ id: "L", label: "T11" }, { id: "O", label: "T21" }, { id: "S", label: "H11" }, { id: "V", label: "H21" }]
+        ]
+      },
+      {
+        heading: "Mức 2 (GT2)",
+        rows: [
+          [{ id: "F", label: "GT2" }, { id: "G", label: "DF2 (m)" }, { id: "H", label: "XLZ2" }],
+          [{ id: "M", label: "T12" }, { id: "P", label: "T22" }, { id: "T", label: "H12" }, { id: "W", label: "H22" }]
+        ]
+      },
+      {
+        heading: "Mức 3 (GT3)",
+        rows: [
+          [{ id: "I", label: "GT3" }, { id: "J", label: "DF3 (m)" }, { id: "K", label: "XLZ3" }],
+          [{ id: "N", label: "T13" }, { id: "Q", label: "T23" }, { id: "U", label: "H13" }, { id: "X", label: "H23" }]
+        ]
+      }
+    ],
+    getExample: () => ({
+      A: -30, B: 40, R: 3712.5,
+      C: 400, D: 9800, E: 10, L: 397.5, O: 398, S: 3713, V: 3716,
+      F: 500, G: 10800, H: 10, M: 495.5, P: 496, T: 3715, W: 3717,
+      I: 600, J: 11600, K: 4.3, N: 595.5, Q: 590.5, U: 3720, X: 3719
+    }),
+    calc() {
+      const ids = ["A","B","R","C","D","E","L","O","S","V","F","G","H","M","P","T","W","I","J","K","N","Q","U","X"];
+      const v = {};
+      for (const k of ids) {
+        v[k] = getVal(k);
+        if (v[k] === null) return showCalcError(`Vui lòng nhập đủ dữ liệu (thiếu ô ${k})!`);
+      }
+      if ([v.D, v.E, v.G, v.H, v.J, v.K].some(x => x === 0)) {
+        return showCalcError("Các giá trị DF và XLZ ở cả 3 mức phải khác 0!");
+      }
+      const rows = [
+        { dgt: v.C - (v.L + v.O) / 2, dbs: -v.A / v.E, dh: -(v.B / (0.001 * v.D)), h: (v.S + v.V) / 2 - v.R },
+        { dgt: v.F - (v.M + v.P) / 2, dbs: -v.A / v.H, dh: -(v.B / (0.001 * v.G)), h: (v.T + v.W) / 2 - v.R },
+        { dgt: v.I - (v.N + v.Q) / 2, dbs: -v.A / v.K, dh: -(v.B / (0.001 * v.J)), h: (v.U + v.X) / 2 - v.R }
+      ];
+      let html = `<div class="table-wrap"><table class="tac-table">
+        <tr><th>Mức</th><th>Dgt</th><th>Dbs</th><th>Dh</th><th>H (SSĐN)</th></tr>`;
+      let plain = `TC 16 — Tính lượng sửa riêng khẩu đội (BS=${v.A}, CC=${v.B}, ĐHĐT=${v.R})\n`;
+      rows.forEach((r, idx) => {
+        html += `<tr>
+          <td><b>Mức ${idx + 1}</b></td>
+          <td>${spanVal(fmtNum(r.dgt, 2))} ${spanSub(fmtMil(r.dgt, true))}</td>
+          <td>${spanVal(fmtNum(r.dbs, 2))} ${spanSub(fmtMil(r.dbs, true))}</td>
+          <td>${spanVal(fmtNum(r.dh, 2))} ${spanSub(fmtMil(r.dh, true))}</td>
+          <td>${spanVal(fmtNum(r.h, 2))} ${spanSub(fmtMil(r.h, true))}</td>
+        </tr>`;
+        plain += `Mức ${idx + 1}: Dgt=${fmtNum(r.dgt, 2)} (${fmtMil(r.dgt, true)}) | Dbs=${fmtNum(r.dbs, 2)} (${fmtMil(r.dbs, true)}) | Dh=${fmtNum(r.dh, 2)} (${fmtMil(r.dh, true)}) | H=${fmtNum(r.h, 2)} (${fmtMil(r.h, true)})\n`;
+      });
+      html += `</table></div>`;
+      showCalcResult(html, plain.trim());
+    }
+  }
+];
+
+function getActiveCalc() { return CALC_PROGRAMS.find(p => p.id === state.activeCalcId) || CALC_PROGRAMS[0]; }
+
+function showCalcResult(html, plainText) {
+  const el = document.getElementById("ketqua");
+  el.classList.remove("is-error");
+  el.innerHTML = `<div class="readout-head"><span>📌 BẢNG KẾT QUẢ TÍNH TOÁN</span><span class="status-badge">CHUẨN TC 2022</span></div><div class="readout-body">${html}</div>`;
+  state.lastResultPlain = plainText || el.innerText;
+}
+function showCalcError(msg) {
+  const el = document.getElementById("ketqua");
+  el.classList.add("is-error");
+  el.innerHTML = `<div class="readout-head"><span>⚠️ CẢNH BÁO DỮ LIỆU</span></div><div class="readout-body" style="color:#f8a5a5;">${msg}</div>`;
+  state.lastResultPlain = "";
+}
+
+function renderCalcSelector() {
+  const bar = document.getElementById("calcSelectorBar");
+  bar.innerHTML = CALC_PROGRAMS.map(p => `
+    <button type="button" class="calc-pill ${p.id === state.activeCalcId ? "active" : ""}" data-calc-id="${p.id}">
+      <div class="calc-pill-top">
+        <span class="calc-code">${p.badge}</span>
+        <span class="calc-time-tag">⏱️ ${p.timeTag}</span>
+      </div>
+      <div class="calc-pill-name">${p.shortTitle}</div>
+    </button>
+  `).join("");
+  bar.querySelectorAll("[data-calc-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeCalcId = btn.dataset.calcId;
+      renderCalcView();
+    });
+  });
+}
+
+function renderCalcView(preserveValues = false) {
+  renderCalcSelector();
+  const prog = getActiveCalc();
+  document.getElementById("calcTitle").textContent = prog.title;
+  document.getElementById("calcNote").textContent = prog.note;
+  document.getElementById("calcNormStrip").innerHTML = prog.normHtml;
+
+  const tc15Box = document.getElementById("tc15ConfigBox");
+  if (prog.id === "tc15") {
+    tc15Box.classList.remove("hidden");
+    tc15Box.querySelectorAll("[data-guns]").forEach(c => {
+      c.classList.toggle("active", Number(c.dataset.guns) === state.tc15Guns);
+    });
+  } else {
+    tc15Box.classList.add("hidden");
+  }
+
+  const saved = {};
+  if (preserveValues) {
+    document.querySelectorAll("#calcFormContainer input").forEach(inp => { saved[inp.id] = inp.value; });
+  }
+
+  const container = document.getElementById("calcFormContainer");
+  container.innerHTML = prog.getSections().map(sec => `
+    <div class="field-group">
+      ${sec.heading ? `<div class="field-group-title"><span>${sec.heading}</span></div>` : ""}
+      ${sec.rows.map(row => `
+        <div class="inp-grid" style="margin-bottom:8px;">
+          ${row.map(f => `
+            <div class="field">
+              <label for="inp_${f.id}">
+                <span>${f.label}</span>
+                ${f.opt ? `<span class="opt-tag">tùy chọn</span>` : ""}
+              </label>
+              <input type="text" inputmode="decimal" id="inp_${f.id}" placeholder="Nhập số..." autocomplete="off">
+            </div>
+          `).join("")}
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+
+  if (preserveValues) {
+    Object.keys(saved).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = saved[id];
+    });
+  }
+
+  container.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); prog.calc(); }
+    });
+  });
+
+  if (!preserveValues) {
+    const kq = document.getElementById("ketqua");
+    kq.classList.remove("is-error");
+    kq.innerHTML = `<div class="readout-head"><span>📌 BẢNG KẾT QUẢ TÍNH TOÁN</span><span class="status-badge">SẴN SÀNG</span></div>
+      <div class="readout-body" style="color:var(--text-muted);">Nhập số liệu bên trái hoặc bấm <b>Ví dụ mẫu</b> rồi nhấn <b>Tính toán</b>.</div>`;
+    state.lastResultPlain = "";
+  }
+}
+
+function loadCurrentExample() {
+  const prog = getActiveCalc();
+  const ex = prog.getExample();
+  Object.keys(ex).forEach(k => {
+    const el = document.getElementById("inp_" + k);
+    if (el) el.value = ex[k];
+  });
+  prog.calc();
+  showToast(`Đã nạp ví dụ mẫu ${prog.badge}`);
+}
+
+function clearCurrentForm() {
+  document.querySelectorAll("#calcFormContainer input").forEach(el => { el.value = ""; });
+  const kq = document.getElementById("ketqua");
+  kq.classList.remove("is-error");
+  kq.innerHTML = `<div class="readout-head"><span>📌 BẢNG KẾT QUẢ TÍNH TOÁN</span><span class="status-badge">ĐÃ XÓA</span></div>
+    <div class="readout-body" style="color:var(--text-muted);">Đã xóa trắng dữ liệu nhập.</div>`;
+  state.lastResultPlain = "";
+}
+
+function copyResult() {
+  if (!state.lastResultPlain) return showToast("Chưa có kết quả để sao chép!");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(state.lastResultPlain).then(() => showToast("Đã sao chép kết quả!")).catch(() => fallbackCopy(state.lastResultPlain));
+  } else fallbackCopy(state.lastResultPlain);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast("Đã sao chép kết quả!"); } catch (e) { showToast("Không thể sao chép tự động."); }
+  document.body.removeChild(ta);
+}
+
+function formatCellTime(obj) {
+  if (!obj) return "—";
+  if (obj.day && obj.night) return `<span class="t-day">☀️ ${obj.day}</span><span class="t-night">🌙 ${obj.night}</span>`;
+  return `<span class="t-day">${obj.day || "—"}</span>`;
+}
+
+function getFilteredStandards() {
+  const q = state.searchQuery.trim().toLowerCase();
+  return PHAO_THU_STANDARDS.filter(st => {
+    if (state.filterGroup !== "all" && st.group !== state.filterGroup) return false;
+    if (state.filterEquip !== "all" && !st.equipTags.includes(state.filterEquip)) return false;
+    if (q) {
+      const hay = ["tc " + st.num, "tc" + st.num, String(st.num), st.title, st.conditions.join(" "), st.rows.map(r => r.equip + " " + r.level).join(" ")].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderStandardsList() {
+  const list = getFilteredStandards();
+  document.getElementById("stdCountInfo").innerHTML = `Hiển thị <b style="color:var(--brass-bright);">${list.length}</b> / ${PHAO_THU_STANDARDS.length} tiêu chuẩn Pháo Thủ (Thời gian: <b>phút.giây</b> — ☀️ Ngày / 🌙 Đêm).`;
+
+  const container = document.getElementById("stdListContainer");
+  if (!list.length) {
+    container.innerHTML = `<div class="rule-section" style="text-align:center;">Không tìm thấy tiêu chuẩn nào khớp bộ lọc.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(st => {
+    const isOpen = state.openCards.has(st.num);
+    const hasLevels = st.rows.some(r => r.level);
+    const grpLabel = st.group === "canhan" ? "Cá nhân" : "Tập thể";
+    return `
+      <div class="std-card ${st.group === "tapthe" ? "is-tapthe" : ""} ${isOpen ? "open" : ""}" id="stdCard_${st.num}">
+        <div class="std-card-head" data-toggle-std="${st.num}">
+          <div class="std-head-l">
+            <span class="std-badge">TC ${st.num}</span>
+            <div>
+              <div class="std-title">${st.title}</div>
+              <div class="std-meta-tags">
+                <span class="mtag">${grpLabel}</span>
+                ${st.equipTags.map(t => `<span class="mtag">${t}</span>`).join("")}
+                ${st.hasCalc ? `<span class="mtag calc">🧮 Có bài toán tính</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <span class="std-chev">▼</span>
+        </div>
+        <div class="std-body">
+          <div class="cond-panel">
+            <h4>Điều kiện thực hiện &amp; yêu cầu chính xác</h4>
+            <ul>${st.conditions.map(c => `<li>${c}</li>`).join("")}</ul>
+          </div>
+          <div class="table-wrap">
+            <table class="tac-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Phân loại trang bị</th>
+                  ${hasLevels ? `<th>Cấp</th>` : ""}
+                  <th>Giỏi</th>
+                  <th>Khá</th>
+                  <th>Đạt</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${st.rows.map(r => `
+                  <tr>
+                    <td class="left"><b>${r.equip}</b></td>
+                    ${hasLevels ? `<td><b>${r.level || "—"}</b></td>` : ""}
+                    <td>${formatCellTime(r.gioi)}</td>
+                    <td>${formatCellTime(r.kha)}</td>
+                    <td>${formatCellTime(r.dat)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="action-row" style="margin-top:11px;">
+            ${st.hasCalc ? `<button type="button" class="btn btn-cmd btn-sm" data-jump-calc="tc${st.num}">🧮 Mở máy tính TC ${st.num}</button>` : ""}
+            <button type="button" class="btn btn-olive btn-sm" data-jump-grader="${st.num}">⏱️ Chấm điểm TC ${st.num}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-toggle-std]").forEach(h => {
+    h.addEventListener("click", () => {
+      const n = Number(h.dataset.toggleStd);
+      if (state.openCards.has(n)) state.openCards.delete(n);
+      else state.openCards.add(n);
+      const card = document.getElementById("stdCard_" + n);
+      if (card) card.classList.toggle("open", state.openCards.has(n));
+    });
+  });
+  container.querySelectorAll("[data-jump-calc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeCalcId = btn.dataset.jumpCalc;
+      switchMainTab("calc");
+      renderCalcView();
+    });
+  });
+  container.querySelectorAll("[data-jump-grader]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const n = Number(btn.dataset.jumpGrader);
+      switchMainTab("grader");
+      document.getElementById("gr_tc").value = String(n);
+      populateGraderRows();
+      updateGraderOutput();
+    });
+  });
+}
+
+function initGrader() {
+  const tcSel = document.getElementById("gr_tc");
+  tcSel.innerHTML = PHAO_THU_STANDARDS.map(st => `<option value="${st.num}">TC ${st.num} — ${st.title}</option>`).join("");
+  tcSel.value = "14";
+  populateGraderRows();
+  updateGraderOutput();
+
+  tcSel.addEventListener("change", () => { populateGraderRows(); updateGraderOutput(); });
+  ["gr_row", "gr_timeofday", "gr_missing", "gr_fog", "gr_weather", "gr_chem", "gr_mask", "gr_actual", "gr_accuracy"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener("input", updateGraderOutput); el.addEventListener("change", updateGraderOutput); }
+  });
+}
+
+function populateGraderRows() {
+  const tcNum = Number(document.getElementById("gr_tc").value);
+  const st = PHAO_THU_STANDARDS.find(x => x.num === tcNum) || PHAO_THU_STANDARDS[0];
+  document.getElementById("gr_row").innerHTML = st.rows.map((r, idx) =>
+    `<option value="${idx}">${r.level ? `${r.equip} — Cấp ${r.level}` : r.equip}</option>`
+  ).join("");
+}
+
+function updateGraderOutput() {
+  const tcNum = Number(document.getElementById("gr_tc").value);
+  const rowIdx = Number(document.getElementById("gr_row").value) || 0;
+  const tod = document.getElementById("gr_timeofday").value;
+  const st = PHAO_THU_STANDARDS.find(x => x.num === tcNum) || PHAO_THU_STANDARDS[0];
+  const row = st.rows[rowIdx] || st.rows[0];
+
+  const hasNight = Boolean(row.gioi.night || row.kha.night || row.dat.night);
+  const useKey = (tod === "night" && hasNight) ? "night" : "day";
+
+  const baseG = parseMinSec(row.gioi[useKey]);
+  const baseK = parseMinSec(row.kha[useKey]);
+  const baseD = parseMinSec(row.dat[useKey]);
+
+  const missing = Math.max(0, Math.min(50, parseFloat(document.getElementById("gr_missing").value) || 0));
+  const fog = Math.max(0, Math.min(10, parseFloat(document.getElementById("gr_fog").value) || 0));
+  const weather = Math.max(0, Math.min(20, parseFloat(document.getElementById("gr_weather").value) || 0));
+  const chem = document.getElementById("gr_chem").checked ? 25 : 0;
+  const mask = document.getElementById("gr_mask").checked ? 10 : 0;
+
+  const rawBonus = missing + fog + weather + chem + mask;
+  const appliedBonus = Math.min(50, rawBonus);
+  const mult = 1 + appliedBonus / 100;
+
+  const adjG = baseG !== null ? baseG * mult : null;
+  const adjK = baseK !== null ? baseK * mult : null;
+  const adjD = baseD !== null ? baseD * mult : null;
+
+  let html = `
+    <div class="readout-panel">
+      <div class="readout-head">
+        <span>📊 ĐỊNH MỨC TC ${st.num} (${tod === "night" && hasNight ? "BAN ĐÊM" : "BAN NGÀY"}${tod === "night" && !hasNight ? " — dùng chung 1 mức" : ""})</span>
+        <span class="status-badge">Cộng: +${appliedBonus}%${rawBonus > 50 ? " (trần 50%)" : ""}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tac-table">
+          <tr><th>Xếp loại</th><th>Thời gian gốc</th><th>Thời gian sau quy đổi (+${appliedBonus}%)</th></tr>
+          <tr><td><span class="pill pill-gioi">Giỏi</span></td><td>${fmtMinSec(baseG)}</td><td><b style="color:#9be89b;font-size:15px;">≤ ${fmtMinSec(adjG)}</b></td></tr>
+          <tr><td><span class="pill pill-kha">Khá</span></td><td>${fmtMinSec(baseK)}</td><td><b style="color:#a8d8eb;font-size:15px;">≤ ${fmtMinSec(adjK)}</b></td></tr>
+          <tr><td><span class="pill pill-dat">Đạt</span></td><td>${fmtMinSec(baseD)}</td><td><b style="color:var(--brass-bright);font-size:15px;">≤ ${fmtMinSec(adjD)}</b></td></tr>
+        </table>
+      </div>
+  `;
+
+  const actualRaw = document.getElementById("gr_actual").value.trim();
+  const accMode = document.getElementById("gr_accuracy").value;
+  if (actualRaw) {
+    const actualSec = parseMinSec(actualRaw);
+    if (actualSec === null) {
+      html += `<div class="grade-banner" style="background:var(--danger-dim);">
+        <div class="grade-rank" style="color:#f8a5a5;">Định dạng thời gian chưa hợp lệ</div>
+        <div class="grade-sub">Nhập dạng <b>phút.giây</b> (vd: <b>3.45</b>; phần giây từ 00 đến 59).</div>
+      </div>`;
+    } else if (accMode === "fail") {
+      html += `<div class="grade-banner" style="background:var(--danger-dim);">
+        <div class="grade-rank" style="color:#f8a5a5;">KHÔNG ĐẠT</div>
+        <div class="grade-sub">Không đạt mức chính xác quy định hoặc vi phạm mất an toàn thì bình ngay Không đạt (Mục A.4 &amp; B).</div>
+      </div>`;
+    } else {
+      let rankIdx = 3;
+      if (adjG !== null && actualSec <= Math.round(adjG)) rankIdx = 0;
+      else if (adjK !== null && actualSec <= Math.round(adjK)) rankIdx = 1;
+      else if (adjD !== null && actualSec <= Math.round(adjD)) rankIdx = 2;
+
+      let note = "";
+      if (accMode === "down1" && rankIdx < 3) {
+        rankIdx = Math.min(3, rankIdx + 1);
+        note = " (Đã hạ 1 cấp theo Mục A.4–A.5)";
+      }
+      const ranks = [
+        { name: "GIỎI", color: "#9be89b", bg: "var(--ok-dim)", score: "Thang 10: 8,0 đến dưới 10 điểm" },
+        { name: "KHÁ", color: "#a8d8eb", bg: "var(--info-dim)", score: "Thang 10: 6,6 đến dưới 8,0 điểm" },
+        { name: "ĐẠT YÊU CẦU", color: "var(--brass-bright)", bg: "var(--brass-dim)", score: "Thang 10: 5,0 đến dưới 6,6 điểm" },
+        { name: "KHÔNG ĐẠT", color: "#f8a5a5", bg: "var(--danger-dim)", score: "Dưới 5,0 điểm (vượt quá thời gian Đạt)" }
+      ];
+      const rk = ranks[rankIdx];
+      html += `<div class="grade-banner" style="background:${rk.bg};">
+        <div class="grade-rank" style="color:${rk.color};">XẾP LOẠI: ${rk.name}</div>
+        <div class="grade-sub">Thời gian thực tế: <b>${fmtMinSec(actualSec)}</b> • ${rk.score}${note}</div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  document.getElementById("graderOutput").innerHTML = html;
+}
+
+function renderGeneralRules() {
+  const fmtLines = arr => arr.map(l => `<p class="${l.startsWith("+") ? "sub" : ""}">${l}</p>`).join("");
+  document.getElementById("rulesContainer").innerHTML = `
+    <div class="rule-section">
+      <h3>A. Tổ chức thực hành huấn luyện theo tiêu chuẩn</h3>
+      <div class="rule-lines">${fmtLines(GENERAL_RULES.A)}</div>
+    </div>
+    <div class="rule-section">
+      <h3>B. Nguyên tắc xác định thời gian</h3>
+      <div class="rule-lines">${fmtLines(GENERAL_RULES.B)}</div>
+    </div>
+    <div class="rule-section">
+      <h3>C. Cách bình thành tích cá nhân và phân đội</h3>
+      <div class="rule-lines">${fmtLines(GENERAL_RULES.C)}</div>
+      <div class="scale-grid">
+        <div class="scale-box"><div class="sl" style="color:var(--brass-bright);">Xuất sắc</div><div class="sv">10 điểm</div></div>
+        <div class="scale-box"><div class="sl" style="color:#9be89b;">Giỏi</div><div class="sv">8,0 đến &lt; 10</div></div>
+        <div class="scale-box"><div class="sl" style="color:#a8d8eb;">Khá</div><div class="sv">6,6 đến &lt; 8,0</div></div>
+        <div class="scale-box"><div class="sl" style="color:var(--brass);">Đạt</div><div class="sv">5,0 đến &lt; 6,6</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function switchMainTab(tab) {
+  state.mainTab = tab;
+  document.querySelectorAll("[data-main-tab]").forEach(b => b.classList.toggle("active", b.dataset.mainTab === tab));
+  document.getElementById("tabCalc").classList.toggle("hidden", tab !== "calc");
+  document.getElementById("tabStandards").classList.toggle("hidden", tab !== "standards");
+  document.getElementById("tabGrader").classList.toggle("hidden", tab !== "grader");
+  document.getElementById("tabRules").classList.toggle("hidden", tab !== "rules");
+}
+
+function syncFilterChips() {
+  document.querySelectorAll("#groupFilterBar [data-grp]").forEach(c => c.classList.toggle("active", c.dataset.grp === state.filterGroup));
+  document.querySelectorAll("#equipFilterBar [data-eq]").forEach(c => c.classList.toggle("active", c.dataset.eq === state.filterEquip));
+}
+
+function initApp() {
+  document.querySelectorAll("[data-main-tab]").forEach(btn => {
+    btn.addEventListener("click", () => switchMainTab(btn.dataset.mainTab));
+  });
+
+  document.getElementById("btnNightMode").addEventListener("click", () => {
+    state.nightMode = !state.nightMode;
+    document.body.classList.toggle("night-mode", state.nightMode);
+    document.getElementById("btnNightMode").textContent = state.nightMode ? "☀️ Chế độ ngày" : "🌙 Chế độ đêm";
+  });
+
+  document.querySelectorAll("#tc15GunSelector [data-guns]").forEach(btn => {
+    btn.addEventListener("click", () => { state.tc15Guns = Number(btn.dataset.guns); renderCalcView(true); });
+  });
+
+  document.getElementById("btnRunCalc").addEventListener("click", () => getActiveCalc().calc());
+  document.getElementById("btnLoadExample").addEventListener("click", loadCurrentExample);
+  document.getElementById("btnCopyResult").addEventListener("click", copyResult);
+  document.getElementById("btnClearForm").addEventListener("click", clearCurrentForm);
+
+  document.getElementById("btnViewCurrentStd").addEventListener("click", () => {
+    const tcNum = getActiveCalc().tcNum;
+    state.filterGroup = "all"; state.filterEquip = "all"; state.searchQuery = "";
+    document.getElementById("stdSearchInput").value = "";
+    syncFilterChips();
+    state.openCards.add(tcNum);
+    switchMainTab("standards");
+    renderStandardsList();
+    setTimeout(() => {
+      const card = document.getElementById("stdCard_" + tcNum);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  });
+
+  document.getElementById("stdSearchInput").addEventListener("input", e => { state.searchQuery = e.target.value; renderStandardsList(); });
+  document.getElementById("btnClearSearch").addEventListener("click", () => {
+    state.searchQuery = ""; state.filterGroup = "all"; state.filterEquip = "all";
+    document.getElementById("stdSearchInput").value = "";
+    syncFilterChips(); renderStandardsList();
+  });
+  document.querySelectorAll("#groupFilterBar [data-grp]").forEach(c => {
+    c.addEventListener("click", () => { state.filterGroup = c.dataset.grp; syncFilterChips(); renderStandardsList(); });
+  });
+  document.querySelectorAll("#equipFilterBar [data-eq]").forEach(c => {
+    c.addEventListener("click", () => { state.filterEquip = c.dataset.eq; syncFilterChips(); renderStandardsList(); });
+  });
+  document.getElementById("btnExpandAll").addEventListener("click", () => { getFilteredStandards().forEach(st => state.openCards.add(st.num)); renderStandardsList(); });
+  document.getElementById("btnCollapseAll").addEventListener("click", () => { state.openCards.clear(); renderStandardsList(); });
+
+  renderCalcView();
+  renderStandardsList();
+  initGrader();
+  renderGeneralRules();
+}
+
+document.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>

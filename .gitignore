@@ -1,0 +1,9 @@
+node_modules/
+dist_win/
+android/
+ios/
+ios_build/
+*.ipa
+*.apk
+*.exe
+.DS_Store

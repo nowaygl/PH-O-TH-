@@ -1,0 +1,61 @@
+{
+  "name": "phan-mem-phao-thu-tc2022",
+  "version": "1.0.0",
+  "description": "Phần mềm Chuyên ngành Pháo Thủ — TC 2022 (Tính toán & Tra cứu 31 Tiêu chuẩn)",
+  "author": "Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "vn.qd12.ludoan368.phaothu.tc2022",
+    "productName": "PhanMem_PhaoThu_TC2022",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist_win"
+    },
+    "files": [
+      "main.js",
+      "www/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "PhanMem_PhaoThu_TC2022_Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PhanMem_PhaoThu_TC2022_Setup.exe"
+    }
+  }
+}
