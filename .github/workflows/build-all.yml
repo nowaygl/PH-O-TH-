@@ -1,0 +1,186 @@
+name: Build PC (.exe), Android (.apk) & iOS (.ipa)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ==================== 1. WINDOWS PC (.exe) ====================
+  build-windows-exe:
+    name: Build Windows PC (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: npm install
+
+      - name: Build Portable & Setup .exe
+        shell: pwsh
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Upload Windows .exe artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-EXE
+          path: |
+            dist_win/*.exe
+          if-no-files-found: error
+
+  # ==================== 2. ANDROID (.apk) ====================
+  build-android-apk:
+    name: Build Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Add Capacitor Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply custom Cannon Launcher Icons (mipmap-mdpi..xxxhdpi only)
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$d"
+            cp -f "assets/android/$d/ic_launcher.png" "android/app/src/main/res/$d/ic_launcher.png"
+            cp -f "assets/android/$d/ic_launcher_round.png" "android/app/src/main/res/$d/ic_launcher_round.png"
+          done
+
+      - name: Build Android APK (Gradle)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist_android
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist_android/PhanMem_PhaoThu_TC2022_Android.apk
+
+      - name: Upload Android .apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: dist_android/PhanMem_PhaoThu_TC2022_Android.apk
+          if-no-files-found: error
+
+  # ==================== 3. iOS (.ipa) ====================
+  build-ios-ipa:
+    name: Build iOS (.ipa)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & Add Capacitor iOS
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Apply custom Cannon AppIcon (1024x1024)
+        run: |
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          cp -f assets/ios/AppIcon-512@2x.png "$ICON_DIR/AppIcon-512@2x.png"
+          cat > "$ICON_DIR/Contents.json" << 'JSON'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSON
+
+      - name: Build unsigned iOS App & Package .ipa
+        run: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT="$GITHUB_WORKSPACE/ios_build" \
+            build
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p dist_ios/Payload
+          cp -R ios_build/Release-iphoneos/App.app dist_ios/Payload/
+          cd dist_ios
+          zip -r PhanMem_PhaoThu_TC2022_iOS.ipa Payload
+
+      - name: Upload iOS .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-IPA
+          path: dist_ios/PhanMem_PhaoThu_TC2022_iOS.ipa
+          if-no-files-found: error
+
+  # ==================== 4. PUBLISH RELEASE ====================
+  publish-release:
+    name: Publish GitHub Release (EXE + APK + IPA)
+    needs: [ build-windows-exe, build-android-apk, build-ios-ipa ]
+    if: always() && (needs.build-windows-exe.result == 'success' || needs.build-android-apk.result == 'success' || needs.build-ios-ipa.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_files
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -lh release_files/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-${{ github.run_number }}
+          name: "Phần mềm Pháo Thủ TC 2022 — Build #${{ github.run_number }}"
+          body: |
+            ### Phần mềm Chuyên ngành Pháo Thủ — TC 2022
+            **Tác giả:** Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12
+
+            - **Windows PC:** `PhanMem_PhaoThu_TC2022_Portable.exe` (chạy ngay) & `PhanMem_PhaoThu_TC2022_Setup.exe` (bộ cài)
+            - **Android:** `PhanMem_PhaoThu_TC2022_Android.apk`
+            - **iOS (iPhone/iPad):** `PhanMem_PhaoThu_TC2022_iOS.ipa` (file IPA chưa ký — cài qua Sideloadly / AltStore / TrollStore / ESign)
+          files: |
+            release_files/*
