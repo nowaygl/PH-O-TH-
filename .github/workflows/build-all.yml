@@ -177,7 +177,7 @@ jobs:
           name: "Phần mềm Pháo Thủ TC 2022 — Build #${{ github.run_number }}"
           body: |
             ### Phần mềm Chuyên ngành Pháo Thủ — TC 2022
-            **Tác giả:** Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12
+            **Tác giả:** Hoàng Minh Quyền - Đại đội 2 - Tiểu đoàn 1 - Lữ đoàn 96
 
             - **Windows PC:** `PhanMem_PhaoThu_TC2022_Portable.exe` (chạy ngay) & `PhanMem_PhaoThu_TC2022_Setup.exe` (bộ cài)
             - **Android:** `PhanMem_PhaoThu_TC2022_Android.apk`
