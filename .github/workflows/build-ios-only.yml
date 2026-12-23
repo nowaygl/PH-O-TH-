@@ -1,0 +1,95 @@
+name: Build ONLY iOS (.ipa)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios_runner:
+        description: 'Chọn máy chủ macOS'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-latest
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Build iOS (.ipa)
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & Add Capacitor iOS
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Apply custom Cannon AppIcon (1024x1024)
+        run: |
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          cp -f assets/ios/AppIcon-512@2x.png "$ICON_DIR/AppIcon-512@2x.png"
+          cat > "$ICON_DIR/Contents.json" << 'JSON'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSON
+
+      - name: Build unsigned iOS App & Package .ipa
+        run: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT="$GITHUB_WORKSPACE/ios_build" \
+            build
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p dist_ios/Payload
+          cp -R ios_build/Release-iphoneos/App.app dist_ios/Payload/
+          cd dist_ios
+          zip -r PhanMem_PhaoThu_TC2022_iOS.ipa Payload
+
+      - name: Upload iOS .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-IPA
+          path: dist_ios/PhanMem_PhaoThu_TC2022_iOS.ipa
+          if-no-files-found: error
+
+      - name: Publish iOS Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-v1.0.0-${{ github.run_number }}
+          name: "Phần mềm Pháo Thủ TC 2022 — iOS IPA #${{ github.run_number }}"
+          body: |
+            ### Bản iOS (.ipa) — Phần mềm Chuyên ngành Pháo Thủ TC 2022
+            **Tác giả:** Hoàng Minh Quyền - Đại đội 2 - Tiểu đoàn 1 - Lữ đoàn 96
+          files: |
+            dist_ios/PhanMem_PhaoThu_TC2022_iOS.ipa

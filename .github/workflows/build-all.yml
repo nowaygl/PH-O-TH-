@@ -4,6 +4,16 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      ios_runner:
+        description: 'Chọn máy chủ macOS build iOS (nếu bị kẹt hàng đợi)'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-latest
 
 permissions:
   contents: write
@@ -90,7 +100,8 @@ jobs:
   # ==================== 3. iOS (.ipa) ====================
   build-ios-ipa:
     name: Build iOS (.ipa)
-    runs-on: macos-latest
+    # Dùng macos-15-intel để tránh nghẽn hàng đợi máy chủ macOS arm64 (macos-latest)
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
