@@ -1,6 +1,6 @@
 # Phần mềm Chuyên ngành Pháo Thủ — TC 2022
 
-**Tác giả:** Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12
+**Tác giả:** Hoàng Minh Quyền - Đại đội 2 - Tiểu đoàn 1 - Lữ đoàn 96
 
 Ứng dụng chạy **100% Offline**, đóng gói tự động ra **3 nền tảng** qua GitHub Actions:
 - **PC Windows (`.exe`)**: Bản chạy ngay (`Portable.exe`) và bản cài đặt (`Setup.exe`) qua Electron.

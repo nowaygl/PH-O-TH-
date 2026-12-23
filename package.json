@@ -2,7 +2,7 @@
   "name": "phan-mem-phao-thu-tc2022",
   "version": "1.0.0",
   "description": "Phần mềm Chuyên ngành Pháo Thủ — TC 2022 (Tính toán & Tra cứu 31 Tiêu chuẩn)",
-  "author": "Trịnh Duy Thịnh - Đại đội 1 - Tiểu đoàn 1 - Lữ đoàn 368 - Quân đoàn 12",
+  "author": "Hoàng Minh Quyền - Đại đội 2 - Tiểu đoàn 1 - Lữ đoàn 96",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -19,7 +19,7 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "vn.qd12.ludoan368.phaothu.tc2022",
+    "appId": "vn.ludoan96.tieudoan1.phaothu.tc2022",
     "productName": "PhanMem_PhaoThu_TC2022",
     "directories": {
       "buildResources": "build",
